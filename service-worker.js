@@ -1,6 +1,6 @@
 importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
 
-const CACHE_NAME = 'hala-talab-admin-v67-update-message';
+const CACHE_NAME = 'hala-talab-admin-v68-draws-review';
 const BASE = '/hala-talab-admin/';
 const APP_SHELL = [
   BASE,
