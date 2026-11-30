@@ -583,6 +583,7 @@ function scheduleRealtimeReload(){
 }
 function enableRealtime(tables){if(!requestedStore||!tables||!supabase)return;const unique=[...new Set([tables.storesTable,...(tables.categoryTables||[]),tables.categoryTable,tables.productTable,'store_shifts','store_category_shifts','store_product_shifts'].filter(Boolean))];if(!unique.length)return;try{if(realtimeChannel)supabase.removeChannel(realtimeChannel);let channel=supabase.channel(`public-menu-${requestedStore}-${Date.now()}`);unique.forEach((table)=>{channel=channel.on('postgres_changes',{event:'*',schema:'public',table},scheduleRealtimeReload);});realtimeChannel=channel.subscribe();}catch(error){console.warn('Realtime unavailable:',error);}}
 let minuteRefresh=null;
+let shiftRefreshBusy=false;
 async function init(){
   const tables=await loadPublicMenu();
   enableRealtime(tables);
@@ -591,7 +592,9 @@ async function init(){
   // via the small context RPC instead; content changes use Realtime above.
   if(minuteRefresh)clearInterval(minuteRefresh);
   if(requestedStore) minuteRefresh=setInterval(async()=>{
-    if(document.hidden || !state.store) return;
+    if(document.hidden || !state.store || shiftRefreshBusy) return;
+    shiftRefreshBusy=true;
+    try {
     const next=await loadShiftContext(state.store);
     const before=JSON.stringify(state.shiftContext);
     if(before===JSON.stringify(next))return;
@@ -609,6 +612,7 @@ async function init(){
         else {state.activeCategory=null;renderCategoriesView();}
       }else renderCategoriesView();
     }
+    } finally { shiftRefreshBusy=false; }
   },60000);
 }
 

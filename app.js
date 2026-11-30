@@ -1656,19 +1656,21 @@ function driverTypeLabel(v){return String(v)==='hala'?'سائق هلا طلب':'
 function driverStoreName(id){if(!id)return 'غير معيّن';return pick(driversPageState.stores.get(String(id))||{},['name'],'متجر غير معروف');}
 function driverStoreOptionsHtml(current){const rows=[...driversPageState.stores.values()].sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ar'));return `<option value="">اختر المتجر...</option>`+rows.map(x=>`<option value="${escapeHtml(String(x.id))}" ${String(x.id)===String(current||'')?'selected':''}>${escapeHtml(pick(x,['name'],'متجر'))}</option>`).join('');}
 function documentStatusLabel(v){const m={pending:'قيد المراجعة',approved:'مقبول',rejected:'مرفوض'};return m[String(v||'pending')]||String(v||'pending');}
-function buildDriverRows(orders,profiles,reviews,documents){
+function buildDriverRows(orders,profiles,reviews,documents,archivedStats=[]){
   const map=new Map();
   for(const o of orders||[]){if(!o.driver_id) continue; const k=String(o.driver_id); const cur=map.get(k)||{id:o.driver_id,deliveries:0,last_order_at:null,last_order_number:null}; cur.deliveries++; const dt=pick(o,['created_at','accepted_at','ready_at','delivered_at'],null); if(dt && (!cur.last_order_at || new Date(dt)>new Date(cur.last_order_at))){cur.last_order_at=dt;cur.last_order_number=pick(o,['order_number'],'—');} map.set(k,cur);}
+  for(const a of archivedStats||[]){if(!a.driver_id)continue;const k=String(a.driver_id);const cur=map.get(k)||{id:a.driver_id,deliveries:0,last_order_at:null,last_order_number:null};cur.deliveries+=Number(a.order_count||0);if(a.last_order_at&&(!cur.last_order_at||new Date(a.last_order_at)>new Date(cur.last_order_at))){cur.last_order_at=a.last_order_at;cur.last_order_number=null;}map.set(k,cur);}
   for(const p of profiles||[]){const type=String(p.partner_type||'').toLowerCase(); if(type==='driver' || map.has(String(p.id))) {const k=String(p.id);if(!map.has(k))map.set(k,{id:p.id,deliveries:0,last_order_at:null,last_order_number:null});}}
   for(const r of reviews||[]){const k=String(r.driver_id);if(k && !map.has(k))map.set(k,{id:r.driver_id,deliveries:0,last_order_at:null,last_order_number:null});}
   for(const d of documents||[]){const k=String(d.driver_id);if(k && !map.has(k))map.set(k,{id:d.driver_id,deliveries:0,last_order_at:null,last_order_number:null});}
   return [...map.values()];
 }
 async function loadDriversAdminData(){
-  const [ordersR,profilesR,reviewsR,docsR,controlsR,assignmentsR,storesR,identityR]=await Promise.all([
-    fetchAdminRows('orders'),fetchAdminRows('partner_profiles'),fetchAdminRows('admin_driver_reviews','reviewed_at'),fetchAdminRows('admin_driver_documents','created_at'),fetchAdminRows('admin_user_controls','updated_at'),fetchAdminRows('driver_delivery_scope','updated_at'),fetchAdminRows('stores','created_at'),safeAdminAccountIdentityV39()
+  const [ordersR,profilesR,reviewsR,docsR,controlsR,assignmentsR,storesR,identityR,archiveR]=await Promise.all([
+    fetchAdminRows('orders'),fetchAdminRows('partner_profiles'),fetchAdminRows('admin_driver_reviews','reviewed_at'),fetchAdminRows('admin_driver_documents','created_at'),fetchAdminRows('admin_user_controls','updated_at'),fetchAdminRows('driver_delivery_scope','updated_at'),fetchAdminRows('stores','created_at'),safeAdminAccountIdentityV39(),supabase.rpc('ht_admin_archived_driver_stats_v1')
   ]);
   if(!ordersR.ok) return {ok:false,error:ordersR.error};
+  if(archiveR.error) return {ok:false,error:'تعذر قراءة إحصائيات السائقين المؤرشفة: '+archiveR.error.message};
   const profileMap=new Map();
   for(const x of (identityR.ok?identityR.rows:[])) {
     if(normalizeAccountRoleV39(x.account_role)!=='driver') continue;
@@ -1679,7 +1681,7 @@ async function loadDriversAdminData(){
     profileMap.set(String(p.id),{...current,...p,full_name:p.full_name||current.full_name||'',phone:p.phone||current.phone||'',email:p.email||current.email||'',partner_type:String(p.partner_type||p.role||current.partner_type||'').toLowerCase()});
   }
   const profiles=[...profileMap.values()]; const reviews=reviewsR.ok?reviewsR.rows:[]; const docs=docsR.ok?docsR.rows:[];
-  return {ok:true,orders:ordersR.rows,profiles,reviews,controls:controlsR.ok?controlsR.rows:[],documents:docs,assignments:assignmentsR.ok?assignmentsR.rows:[],stores:storesR.ok?storesR.rows:[],rows:buildDriverRows(ordersR.rows,profiles,reviews,docs)};
+  return {ok:true,orders:ordersR.rows,profiles,reviews,controls:controlsR.ok?controlsR.rows:[],documents:docs,assignments:assignmentsR.ok?assignmentsR.rows:[],stores:storesR.ok?storesR.rows:[],rows:buildDriverRows(ordersR.rows,profiles,reviews,docs,archiveR.data||[])};
 }
 function renderDriverRows(rows){
   if(!rows.length)return `<tr><td colspan="8" class="muted-cell">لا يوجد سائقون مطابقون.</td></tr>`;
@@ -1912,7 +1914,9 @@ async function renderUsersPage() {
 // إدارة هلا طلب — Reports & analytics
 let reportsPageState = { orders:[], stores:new Map(), profiles:new Map(), zones:new Map(), areas:new Map(), dateField:null, filtered:[], zoneFilter:'all' };
 
+function reportCount(rows) { return rows.reduce((sum,row)=>sum+Number(row.order_count ?? 1),0); }
 function reportOrderDate(row) {
+  if(row.report_day){const [y,m,d]=String(row.report_day).split('-').map(Number);return new Date(y,m-1,d); }
   const key = reportsPageState.dateField || detectDateField([row]);
   const value = key ? row?.[key] : pick(row,['created_at','placed_at','ordered_at','order_date','accepted_at'],null);
   const d = value ? new Date(value) : null;
@@ -1984,15 +1988,14 @@ function zoneOriginAudit(rows) {
     if (!savedName && !resolvedId) {
       const store=reportsPageState.stores.get(String(row.store_id||''));
       const zone=reportsPageState.zones?.get(String(store?.zone_id||''));
-      if (zone?.name) inferred++;
-      else missing++;
+      missing+=Number(row.order_count??1);
     }
   }
   return {inferred,missing};
 }
 function zoneMoney(rows) {
   return {
-    count: rows.length,
+    count: reportCount(rows),
     amount: rows.reduce((sum,row)=>sum+reportOrderAmount(row),0),
     fee: rows.reduce((sum,row)=>sum+Number(row.delivery_fee||0),0)
   };
@@ -2000,8 +2003,8 @@ function zoneMoney(rows) {
 function reportDateKey(d) { return d ? `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}` : ''; }
 function dateInputValue(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 function statusColorClass(status){const k=normalizeStatus(status);return ['delivered','ready','accepted','preparing','pending','cancelled','picked_up'].includes(k)?`bar-${k}`:'bar-other';}
-function aggregateCount(rows,keyFn){const m=new Map();for(const r of rows){const k=String(keyFn(r)||'غير محدد');m.set(k,(m.get(k)||0)+1);}return [...m.entries()].sort((a,b)=>b[1]-a[1]);}
-function aggregateAmount(rows,keyFn){const m=new Map();for(const r of rows){const k=String(keyFn(r)||'غير محدد');const cur=m.get(k)||{count:0,amount:0};cur.count++;cur.amount+=reportOrderAmount(r);m.set(k,cur);}return [...m.entries()].sort((a,b)=>b[1].amount-a[1].amount);}
+function aggregateCount(rows,keyFn){const m=new Map();for(const r of rows){const k=String(keyFn(r)||'غير محدد');m.set(k,(m.get(k)||0)+Number(r.order_count??1));}return [...m.entries()].sort((a,b)=>b[1]-a[1]);}
+function aggregateAmount(rows,keyFn){const m=new Map();for(const r of rows){const k=String(keyFn(r)||'غير محدد');const cur=m.get(k)||{count:0,amount:0};cur.count+=Number(r.order_count??1);cur.amount+=reportOrderAmount(r);m.set(k,cur);}return [...m.entries()].sort((a,b)=>b[1].amount-a[1].amount);}
 function reportBarRows(items,{money=false,labelFn=null,classFn=null,maxItems=8}={}){
   const sliced=items.slice(0,maxItems);const vals=sliced.map(x=>money?Number(x[1]?.amount||0):Number(x[1]||0));const max=Math.max(1,...vals);
   if(!sliced.length)return '<div class="report-empty">لا توجد بيانات ضمن الفلاتر الحالية.</div>';
@@ -2022,8 +2025,8 @@ function monthlyReportStoreRows(year){
   for(const row of reportsPageState.orders){
     const d=reportOrderDate(row);if(!d||d.getFullYear()!==Number(year))continue;
     const id=monthlyReportStoreId(row);const store=ensure(id,reportStoreName(row));const cell=store.months[d.getMonth()];
-    const st=normalizeStatus(pick(row,['status','order_status'],''));cell.total++;cell.rows.push(row);
-    if(st==='delivered')cell.delivered++;else if(st==='cancelled')cell.cancelled++;else cell.incomplete++;
+    const st=normalizeStatus(pick(row,['status','order_status'],''));const n=Number(row.order_count??1);cell.total+=n;if(!row.archived)cell.rows.push(row);
+    if(st==='delivered')cell.delivered+=n;else if(['cancelled','rejected'].includes(st))cell.cancelled+=n;else cell.incomplete+=n;
   }
   return [...byStore.values()].filter(x=>x.months.some(m=>m.total>0)).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ar'));
 }
@@ -2046,19 +2049,29 @@ function showMonthlyStoreReportDetail(storeId,monthIndex,year){
 }
 function performanceMetrics(rows){
   const delivered=rows.filter(r=>normalizeStatus(pick(r,['status','order_status'],''))==='delivered');
-  const cancelled=rows.filter(r=>normalizeStatus(pick(r,['status','order_status'],''))==='cancelled');
+  const cancelled=rows.filter(r=>['cancelled','rejected'].includes(normalizeStatus(pick(r,['status','order_status'],''))));
   const assigned=rows.filter(r=>Boolean(r.driver_id));
   const durations=[];
   for(const r of delivered){const start=new Date(pick(r,['created_at','placed_at','ordered_at'],''));const end=new Date(pick(r,['delivered_at'],''));if(!Number.isNaN(start.getTime())&&!Number.isNaN(end.getTime())&&end>=start)durations.push((end-start)/60000);}
   return {
-    deliveryRate: rows.length ? delivered.length/rows.length*100 : 0,
-    cancelRate: rows.length ? cancelled.length/rows.length*100 : 0,
-    assignedRate: rows.length ? assigned.length/rows.length*100 : 0,
+    deliveryRate: reportCount(rows) ? reportCount(delivered)/reportCount(rows)*100 : 0,
+    cancelRate: reportCount(rows) ? reportCount(cancelled)/reportCount(rows)*100 : 0,
+    assignedRate: rows.some(r=>r.archived) ? null : (rows.length ? assigned.length/rows.length*100 : 0),
     avgMinutes: durations.length ? durations.reduce((a,b)=>a+b,0)/durations.length : null
   };
 }
+async function loadCombinedReportRows(){
+  const rows=[];const size=500;
+  try{
+    for(let offset=0;;offset+=size){
+      const r=await supabase.from('ht_order_report_rows_v1').select('*').order('report_day').order('id').range(offset,offset+size-1);
+      if(r.error)return {ok:false,error:r.error.message};
+      rows.push(...(r.data||[]));if((r.data||[]).length<size)return {ok:true,rows};
+    }
+  }catch(e){return {ok:false,error:String(e)}}
+}
 async function loadReportsData(){
-  const [ordersR,storesR,profilesR,zonesR,areasR]=await Promise.all([fetchAdminRows('orders'),fetchAdminRows('stores'),fetchAdminRows('partner_profiles'),fetchAdminRows('hala_zones'),fetchAdminRows('hala_zone_areas')]);
+  const [ordersR,storesR,profilesR,zonesR,areasR]=await Promise.all([loadCombinedReportRows(),fetchAdminRows('stores'),fetchAdminRows('partner_profiles'),fetchAdminRows('hala_zones'),fetchAdminRows('hala_zone_areas')]);
   if(!ordersR.ok)return {ok:false,error:ordersR.error};
   const stores=new Map((storesR.ok?storesR.rows:[]).map(r=>[String(r.id),r]));
   const profiles=new Map((profilesR.ok?profilesR.rows:[]).map(r=>[String(r.id),r]));
@@ -2080,7 +2093,7 @@ function filterReportRows(rows,f){
 function renderReportsAnalytics(){
   const content=document.getElementById('reportsResults');if(!content)return;
   const rows=filterReportRows(reportsPageState.orders,reportsFilters());reportsPageState.filtered=rows;
-  const revenue=rows.reduce((s,r)=>s+reportOrderAmount(r),0);const avg=rows.length?revenue/rows.length:0;
+  const revenue=rows.reduce((s,r)=>s+reportOrderAmount(r),0);const avg=reportCount(rows)?revenue/reportCount(rows):0;
   const uniqueStores=new Set(rows.map(r=>r.store_id).filter(Boolean)).size;const uniqueDrivers=new Set(rows.map(r=>r.driver_id).filter(Boolean)).size;
   const daily=aggregateAmount(rows,r=>{const d=reportOrderDate(r);return d?reportDateKey(d):'بدون تاريخ';}).sort((a,b)=>String(a[0]).localeCompare(String(b[0]))).slice(-14);
   const statuses=aggregateCount(rows,r=>normalizeStatus(pick(r,['status','order_status'],'غير محدد'))||'غير محدد');
@@ -2089,7 +2102,7 @@ function renderReportsAnalytics(){
   content.innerHTML=`
     <section id="monthlyStoreReports"></section>
     <section class="report-metrics-grid">
-      ${actionMetricCard('الطلبات',fmtNumber(rows.length),'ضمن الفلاتر الحالية','📦','reports','orders')}
+      ${actionMetricCard('الطلبات',fmtNumber(reportCount(rows)),'ضمن الفلاتر الحالية','📦','reports','orders')}
       ${actionMetricCard('إجمالي القيمة',fmtMoney(revenue),'مجموع إجمالي الطلبات','💰','reports','revenue')}
       ${actionMetricCard('متوسط الطلب',fmtMoney(avg),'متوسط قيمة الطلب','🧮','reports','average')}
       ${actionMetricCard('متاجر نشطة',fmtNumber(uniqueStores),'لديها طلبات ضمن الفترة','🏪','reports','stores')}
@@ -2099,17 +2112,17 @@ function renderReportsAnalytics(){
       <article class="panel report-panel report-wide"><div class="panel-head"><div><span>الاتجاه الزمني</span><h3>قيمة الطلبات حسب اليوم</h3></div><span class="tag">آخر 14 يومًا ضمن النطاق</span></div><div class="report-bars">${reportBarRows(daily,{money:true,maxItems:14})}</div></article>
       <article class="panel report-panel"><div class="panel-head"><div><span>التوزيع</span><h3>حالات الطلبات</h3></div></div><div class="report-bars">${reportBarRows(statuses,{labelFn:reportStatusLabel,classFn:statusColorClass,maxItems:10})}</div></article>
       <article class="panel report-panel"><div class="panel-head"><div><span>الأداء</span><h3>مؤشرات التشغيل</h3></div></div><div class="performance-list">
-        <div><span>نسبة التسليم</span><b>${perf.deliveryRate.toFixed(1)}%</b></div><div><span>نسبة الإلغاء</span><b>${perf.cancelRate.toFixed(1)}%</b></div><div><span>نسبة إسناد سائق</span><b>${perf.assignedRate.toFixed(1)}%</b></div><div><span>متوسط زمن التسليم</span><b>${perf.avgMinutes==null?'غير متاح':`${Math.round(perf.avgMinutes)} دقيقة`}</b></div>
+        <div><span>نسبة التسليم</span><b>${perf.deliveryRate.toFixed(1)}%</b></div><div><span>نسبة الإلغاء</span><b>${perf.cancelRate.toFixed(1)}%</b></div><div><span>نسبة إسناد سائق</span><b>${perf.assignedRate==null?'غير متاح':perf.assignedRate.toFixed(1)+'%'}</b></div><div><span>متوسط زمن التسليم</span><b>${perf.avgMinutes==null?'غير متاح':`${Math.round(perf.avgMinutes)} دقيقة`}</b></div>
       </div></article>
       <article class="panel report-panel"><div class="panel-head"><div><span>الأفضل</span><h3>أفضل المتاجر بالقيمة</h3></div></div><div class="rank-list">${stores.slice(0,8).map(([n,v],i)=>`<div><span><b>${i+1}</b>${escapeHtml(n)}</span><strong>${fmtMoney(v.amount)} <small>(${fmtNumber(v.count)} طلب)</small></strong></div>`).join('')||'<div class="report-empty">لا توجد بيانات.</div>'}</div></article>
       <article class="panel report-panel"><div class="panel-head"><div><span>السائقون</span><h3>الأكثر ظهورًا في الطلبات</h3></div></div><div class="rank-list">${drivers.slice(0,8).map(([n,v],i)=>`<div><span><b>${i+1}</b>${escapeHtml(n)}</span><strong>${fmtNumber(v)} طلب</strong></div>`).join('')||'<div class="report-empty">لا توجد بيانات.</div>'}</div></article>
       <article class="panel report-panel"><div class="panel-head"><div><span>المناطق</span><h3>الطلبات حسب منطقة التوصيل المحفوظة</h3></div></div><div class="report-bars">${reportBarRows(areas,{maxItems:8})}</div></article>
     </section><section id="reportMetricDetail" class="panel report-metric-detail" hidden></section>`;
-  const count=document.getElementById('reportFilteredCount');if(count)count.textContent=`${fmtNumber(rows.length)} طلب`;
+  const count=document.getElementById('reportFilteredCount');if(count)count.textContent=`${fmtNumber(reportCount(rows))} طلب`;
   renderMonthlyStoreReports();
   document.querySelectorAll('[data-metric-action="reports"]').forEach(b=>b.addEventListener('click',()=>showReportMetricDetail(b.dataset.metricValue,rows,revenue,avg)));
 }
-function showReportMetricDetail(type,rows,revenue,avg){const host=document.getElementById('reportMetricDetail');if(!host)return;let title='تفاصيل';let html='';if(type==='orders'){title='الطلبات ضمن الفلاتر';html=`<div class="table-wrap"><table class="data-table"><thead><tr><th>الطلب</th><th>المتجر</th><th>الحالة</th><th>القيمة</th><th>التاريخ</th></tr></thead><tbody>${rows.slice(0,50).map(r=>`<tr><td>${escapeHtml(String(pick(r,['order_number','id'],'—')))}</td><td>${escapeHtml(reportStoreName(r))}</td><td>${escapeHtml(reportStatusLabel(normalizeStatus(pick(r,['status','order_status'],''))))}</td><td>${fmtMoney(reportOrderAmount(r))}</td><td>${reportOrderDate(r)?fmtDate(reportOrderDate(r)):'—'}</td></tr>`).join('')||'<tr><td colspan="5" class="muted-cell">لا توجد طلبات.</td></tr>'}</tbody></table></div>`;}else if(type==='revenue'){title='تفصيل إجمالي القيمة';html=`<p>إجمالي القيمة هو مجموع قيمة <b>${fmtNumber(rows.length)}</b> طلب ضمن الفلاتر الحالية.</p><div class="big-detail-value">${fmtMoney(revenue)}</div>`;}else if(type==='average'){title='كيف حُسب متوسط الطلب؟';html=`<p>متوسط الطلب = إجمالي القيمة ÷ عدد الطلبات.</p><div class="calculation-box">${fmtMoney(revenue)} ÷ ${fmtNumber(rows.length)} = <b>${fmtMoney(avg)}</b></div>`;}else if(type==='stores'){title='المتاجر النشطة';const a=aggregateCount(rows,r=>reportStoreName(r));html=`<div class="rank-list">${a.map(([n,v])=>`<div><span>${escapeHtml(n)}</span><strong>${fmtNumber(v)} طلب</strong></div>`).join('')||'<div class="report-empty">لا توجد بيانات.</div>'}</div>`;}else if(type==='drivers'){title='السائقون النشطون';const a=aggregateCount(rows,r=>reportDriverName(r)).filter(([n])=>n!=='غير مسند');html=`<div class="rank-list">${a.map(([n,v])=>`<div><span>${escapeHtml(n)}</span><strong>${fmtNumber(v)} طلب</strong></div>`).join('')||'<div class="report-empty">لا توجد بيانات.</div>'}</div>`;}host.hidden=false;host.innerHTML=`<div class="panel-head"><div><span>تفاصيل المؤشر</span><h3>${title}</h3></div><button type="button" class="secondary-btn compact" id="closeReportMetricDetail">إغلاق</button></div>${html}`;document.getElementById('closeReportMetricDetail')?.addEventListener('click',()=>host.hidden=true);host.scrollIntoView({behavior:'smooth',block:'start'});}
+function showReportMetricDetail(type,rows,revenue,avg){const host=document.getElementById('reportMetricDetail');if(!host)return;let title='تفاصيل';let html='';if(type==='orders'){title='الطلبات ضمن الفلاتر';html=`<div class="table-wrap"><table class="data-table"><thead><tr><th>الطلب</th><th>المتجر</th><th>الحالة</th><th>القيمة</th><th>التاريخ</th></tr></thead><tbody>${rows.filter(r=>!r.archived).slice(0,50).map(r=>`<tr><td>${escapeHtml(String(pick(r,['order_number','id'],'—')))}</td><td>${escapeHtml(reportStoreName(r))}</td><td>${escapeHtml(reportStatusLabel(normalizeStatus(pick(r,['status','order_status'],''))))}</td><td>${fmtMoney(reportOrderAmount(r))}</td><td>${reportOrderDate(r)?fmtDate(reportOrderDate(r)):'—'}</td></tr>`).join('')||'<tr><td colspan="5" class="muted-cell">لا توجد طلبات.</td></tr>'}</tbody></table></div>`;}else if(type==='revenue'){title='تفصيل إجمالي القيمة';html=`<p>إجمالي القيمة هو مجموع قيمة <b>${fmtNumber(reportCount(rows))}</b> طلب ضمن الفلاتر الحالية.</p><div class="big-detail-value">${fmtMoney(revenue)}</div>`;}else if(type==='average'){title='كيف حُسب متوسط الطلب؟';html=`<p>متوسط الطلب = إجمالي القيمة ÷ عدد الطلبات.</p><div class="calculation-box">${fmtMoney(revenue)} ÷ ${fmtNumber(reportCount(rows))} = <b>${fmtMoney(avg)}</b></div>`;}else if(type==='stores'){title='المتاجر النشطة';const a=aggregateCount(rows,r=>reportStoreName(r));html=`<div class="rank-list">${a.map(([n,v])=>`<div><span>${escapeHtml(n)}</span><strong>${fmtNumber(v)} طلب</strong></div>`).join('')||'<div class="report-empty">لا توجد بيانات.</div>'}</div>`;}else if(type==='drivers'){title='السائقون النشطون';const a=aggregateCount(rows,r=>reportDriverName(r)).filter(([n])=>n!=='غير مسند');html=`<div class="rank-list">${a.map(([n,v])=>`<div><span>${escapeHtml(n)}</span><strong>${fmtNumber(v)} طلب</strong></div>`).join('')||'<div class="report-empty">لا توجد بيانات.</div>'}</div>`;}host.hidden=false;host.innerHTML=`<div class="panel-head"><div><span>تفاصيل المؤشر</span><h3>${title}</h3></div><button type="button" class="secondary-btn compact" id="closeReportMetricDetail">إغلاق</button></div>${html}`;document.getElementById('closeReportMetricDetail')?.addEventListener('click',()=>host.hidden=true);host.scrollIntoView({behavior:'smooth',block:'start'});}
 function reportPaymentLabel(v){
   const p=String(v||'غير محدد').toLowerCase();
   if(p==='cash') return 'نقدًا';
@@ -2126,9 +2139,9 @@ function reportRangeLabel(){
   return `${f.from||'—'} إلى ${f.to||'—'} • ${store} • ${status} • ${payment} • ${area}`;
 }
 function exportReportsCsv(){
-  const rows=reportsPageState.filtered||[];const headers=['رقم الطلب','التاريخ','المتجر','السائق','الحالة','طريقة الدفع','منطقة التوصيل','الإجمالي'];
+  const rows=reportsPageState.filtered||[];const headers=['رقم الطلب','التاريخ','المتجر','السائق','الحالة','طريقة الدفع','منطقة التوصيل','الإجمالي','عدد الطلبات','مؤرشف'];
   const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
-  const lines=[headers.map(q).join(',')];for(const r of rows){lines.push([pick(r,['order_number','id'],''),reportOrderDate(r)?.toLocaleString('ar-IQ')||'',reportStoreName(r),reportDriverName(r),reportStatusLabel(pick(r,['status','order_status'],'')),reportPaymentLabel(reportPayment(r)),reportSavedDeliveryAreaName(r),reportOrderAmount(r)].map(q).join(','));}
+  const lines=[headers.map(q).join(',')];for(const r of rows){lines.push([r.archived?'':pick(r,['order_number','id'],''),reportOrderDate(r)?.toLocaleString('ar-IQ')||'',reportStoreName(r),reportDriverName(r),reportStatusLabel(pick(r,['status','order_status'],'')),reportPaymentLabel(reportPayment(r)),reportSavedDeliveryAreaName(r),reportOrderAmount(r),Number(r.order_count??1),r.archived?'نعم':'لا'].map(q).join(','));}
   const blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`hala-talab-report-${dateInputValue(new Date())}.csv`;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
 }
 function exportReportsPdf(){
@@ -2159,10 +2172,10 @@ function simpleReportStats(rows){
   let delivered=0,cancelled=0,incomplete=0,amount=0;
   for(const row of rows){
     const st=normalizeStatus(pick(row,['status','order_status'],''));
-    if(st==='delivered')delivered++;else if(st==='cancelled')cancelled++;else incomplete++;
+    const n=Number(row.order_count??1);if(st==='delivered')delivered+=n;else if(['cancelled','rejected'].includes(st))cancelled+=n;else incomplete+=n;
     amount+=reportOrderAmount(row);
   }
-  return {total:rows.length,delivered,cancelled,incomplete,amount};
+  return {total:reportCount(rows),delivered,cancelled,incomplete,amount};
 }
 function simpleReportStores(year){
   const map=new Map();
@@ -2205,10 +2218,10 @@ function renderZoneReportSummary(year){
     ['برطلة',data.karamlesh.filter(row=>reportStoreOriginZoneName(row.store_id,row)==='برطلة')],
     ['غير محددة',data.karamlesh.filter(row=>!['بخديدا','برطلة'].includes(reportStoreOriginZoneName(row.store_id,row)))],
   ];
-  const zoneCountSum=data.buckets.bakhdida.length+data.buckets.bartella.length+data.buckets.unknown.length;
-  const zoneCountAudit=zoneCountSum===data.rows.length
+  const zoneCountSum=reportCount(data.buckets.bakhdida)+reportCount(data.buckets.bartella)+reportCount(data.buckets.unknown);
+  const zoneCountAudit=zoneCountSum===reportCount(data.rows)
     ? `<p class="muted-cell" role="status">✓ مطابقة أعداد المناطق: ${fmtNumber(zoneCountSum)} طلب، بدون تكرار كارملش.</p>`
-    : `<p class="muted-cell" role="alert">⚠ اختلاف في مطابقة أعداد المناطق: ${fmtNumber(zoneCountSum)} مقابل ${fmtNumber(data.rows.length)}. لا تعتمد هذا التقرير للمحاسبة.</p>`;
+    : `<p class="muted-cell" role="alert">⚠ اختلاف في مطابقة أعداد المناطق: ${fmtNumber(zoneCountSum)} مقابل ${fmtNumber(reportCount(data.rows))}. لا تعتمد هذا التقرير للمحاسبة.</p>`;
   // Stage 10: read-only money reconciliation across mutually exclusive origin buckets.
   const zoneMoneyParts=zoneAccountingRows.map(([,rows])=>zoneMoney(rows));
   const summedAmount=zoneMoneyParts.reduce((sum,m)=>sum+m.amount,0);
@@ -2220,11 +2233,11 @@ function renderZoneReportSummary(year){
   const zoneMoneyAudit=moneyMatches
     ? `<p class="muted-cell" role="status">✓ مطابقة المبالغ وأجور التوصيل بين إجمالي المناطق والتفصيل، بدون إضافة كارملش مرتين.</p>`
     : `<p class="muted-cell" role="alert">⚠ اختلاف أو قيمة غير صالحة في مطابقة المبالغ أو أجور التوصيل. لا تعتمد الأرقام للمحاسبة قبل التحقق.</p>`;
-  const karamleshBreakdown=`<article class="panel" style="margin:14px 0"><div class="panel-head"><div><span>تفصيل إضافي للعرض فقط — لا يُضاف للإجمالي العام</span><h3>توصيل كارملش حسب منطقة المتجر</h3></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>منطقة المتجر</th><th>طلبات كارملش</th><th>أجور توصيل كارملش</th></tr></thead><tbody>${karamleshByOrigin.map(([name,rows])=>`<tr><td>${escapeHtml(name)}</td><td>${fmtNumber(rows.length)}</td><td>${fmtMoney(zoneMoney(rows).fee)}</td></tr>`).join('')}</tbody></table></div><p class="muted-cell">هذا تفصيل فرعي للطلبات نفسها، وليس إيراداً إضافياً أو صافي ربح.</p></article>`;
+  const karamleshBreakdown=`<article class="panel" style="margin:14px 0"><div class="panel-head"><div><span>تفصيل إضافي للعرض فقط — لا يُضاف للإجمالي العام</span><h3>توصيل كارملش حسب منطقة المتجر</h3></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>منطقة المتجر</th><th>طلبات كارملش</th><th>أجور توصيل كارملش</th></tr></thead><tbody>${karamleshByOrigin.map(([name,rows])=>`<tr><td>${escapeHtml(name)}</td><td>${fmtNumber(reportCount(rows))}</td><td>${fmtMoney(zoneMoney(rows).fee)}</td></tr>`).join('')}</tbody></table></div><p class="muted-cell">هذا تفصيل فرعي للطلبات نفسها، وليس إيراداً إضافياً أو صافي ربح.</p></article>`;
   const accountingTable=`<article class="panel" style="margin:14px 0"><div class="panel-head"><div><span>ملخص إداري إضافي — لا يغيّر تقارير المتاجر</span><h3>حسابات المناطق للسنة ${Number(year)}</h3></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>منطقة المتجر</th><th>الطلبات</th><th>المكتملة</th><th>الملغاة</th><th>غير المكتملة</th><th>قيمة الطلبات</th><th>أجور التوصيل</th></tr></thead><tbody>${zoneAccountingRows.map(([label,rows])=>{
     const stats=simpleReportStats(rows);const money=zoneMoney(rows);
     return `<tr><td>${escapeHtml(label)}</td><td>${fmtNumber(stats.total)}</td><td>${fmtNumber(stats.delivered)}</td><td>${fmtNumber(stats.cancelled)}</td><td>${fmtNumber(stats.incomplete)}</td><td>${fmtMoney(money.amount)}</td><td>${fmtMoney(money.fee)}</td></tr>`;
-  }).join('')}<tr><th>الإجمالي العام</th><th>${fmtNumber(data.rows.length)}</th><th>${fmtNumber(simpleReportStats(data.rows).delivered)}</th><th>${fmtNumber(simpleReportStats(data.rows).cancelled)}</th><th>${fmtNumber(simpleReportStats(data.rows).incomplete)}</th><th>${fmtMoney(combined.amount)}</th><th>${fmtMoney(combined.fee)}</th></tr></tbody></table></div><p class="muted-cell">كارملش تظهر كمؤشر توصيل منفصل أعلاه، ولا تُضاف كمنطقة متاجر ثالثة. قيمة الطلبات ليست صافي أرباح أو مستحقات مالية. تصنيف الطلبات التاريخية بلا لقطة منطقة قد يتأثر بنقل المتجر.</p></article>`;
+  }).join('')}<tr><th>الإجمالي العام</th><th>${fmtNumber(reportCount(data.rows))}</th><th>${fmtNumber(simpleReportStats(data.rows).delivered)}</th><th>${fmtNumber(simpleReportStats(data.rows).cancelled)}</th><th>${fmtNumber(simpleReportStats(data.rows).incomplete)}</th><th>${fmtMoney(combined.amount)}</th><th>${fmtMoney(combined.fee)}</th></tr></tbody></table></div><p class="muted-cell">كارملش تظهر كمؤشر توصيل منفصل أعلاه، ولا تُضاف كمنطقة متاجر ثالثة. قيمة الطلبات ليست صافي أرباح أو مستحقات مالية. تصنيف الطلبات التاريخية بلا لقطة منطقة قد يتأثر بنقل المتجر.</p></article>`;
   return `${allCard}${auditNotice}${zoneCountAudit}${zoneMoneyAudit}<section class="reports-grid">${card('بخديدا','متاجر منطقة بخديدا',data.buckets.bakhdida)}${card('برطلة','متاجر منطقة برطلة',data.buckets.bartella)}${card('كارملش','توصيل كارملش ضمن الطلب نفسه',data.karamlesh)}${card('غير محددة','طلب بلا منطقة توصيل محفوظة',data.rows.filter(row=>reportSavedDeliveryAreaName(row)==='غير محددة'))}</section>${accountingTable}${karamleshBreakdown}<p class="muted-cell">طلبات كارملش محسوبة ضمن منطقة المتجر، وتظهر هنا كمؤشر توصيل منفصل ولا تُضاف إلى إجمالي المناطق مرة ثانية. تصنيف الطلبات التاريخية حسب منطقة المتجر الحالية يحتاج لقطة منطقة وقت إنشاء الطلب.</p><div class="simple-report-back-row">${filters.map(([id,label])=>`<button type="button" class="${reportsPageState.zoneFilter===id?'primary-btn':'secondary-btn'} compact" data-zone-filter="${id}">${label}</button>`).join('')}</div>`;
 }
 function renderSimpleReportStoreList(year){
@@ -2250,14 +2263,14 @@ function renderSimpleMonthReport(storeId,monthIndex,year){
   const root=document.getElementById('simpleReportsRoot');if(!root)return;
   const store=simpleReportStores(year).find(s=>String(s.id)===String(storeId));if(!store)return;
   const rows=simpleReportRowsForStoreYear(storeId,year).filter(r=>reportOrderDate(r)?.getMonth()===monthIndex).sort((a,b)=>(reportOrderDate(b)||0)-(reportOrderDate(a)||0));
-  const stats=simpleReportStats(rows);const month=monthIndex+1;
-  root.innerHTML=`<section class="simple-report-page"><div class="simple-report-back-row"><button type="button" class="secondary-btn compact" id="backToSimpleStoreReport">← تقرير المتجر</button><span class="tag">${escapeHtml(store.name||'غير معروف')} · ${year}</span></div><article class="panel simple-store-report-header"><span class="simple-report-kicker">${escapeHtml(store.zone||reportStoreOriginZoneName(store.id))}</span><h2>شهر ${month}</h2><p>${escapeHtml(store.name||'غير معروف')}</p></article><div class="simple-report-metrics month-detail-metrics"><div><span>كل الطلبات</span><b>${fmtNumber(stats.total)}</b></div><div><span>المكتملة</span><b>${fmtNumber(stats.delivered)}</b></div><div><span>الملغاة</span><b>${fmtNumber(stats.cancelled)}</b></div><div><span>غير المكتملة</span><b>${fmtNumber(stats.incomplete)}</b></div></div><article class="panel"><div class="panel-head"><div><span>طلبات الشهر</span><h3>${fmtNumber(rows.length)} طلب</h3></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>الطلب</th><th>الحالة</th><th>منطقة التوصيل</th><th>أجرة التوصيل</th><th>القيمة</th><th>التاريخ</th></tr></thead><tbody>${rows.length?rows.map(r=>`<tr><td>${escapeHtml(String(pick(r,['order_number','id'],'—')))}</td><td>${escapeHtml(reportStatusLabel(normalizeStatus(pick(r,['status','order_status'],''))))}</td><td>${escapeHtml(reportSavedDeliveryAreaName(r))}</td><td>${fmtMoney(Number(r.delivery_fee||0))}</td><td>${fmtMoney(reportOrderAmount(r))}</td><td>${reportOrderDate(r)?fmtDate(reportOrderDate(r)):'—'}</td></tr>`).join(''):'<tr><td colspan="6" class="muted-cell">لا توجد طلبات في هذا الشهر.</td></tr>'}</tbody></table></div></article></section>`;
+  const stats=simpleReportStats(rows);const month=monthIndex+1;const liveRows=rows.filter(r=>!r.archived);
+  root.innerHTML=`<section class="simple-report-page"><div class="simple-report-back-row"><button type="button" class="secondary-btn compact" id="backToSimpleStoreReport">← تقرير المتجر</button><span class="tag">${escapeHtml(store.name||'غير معروف')} · ${year}</span></div><article class="panel simple-store-report-header"><span class="simple-report-kicker">${escapeHtml(store.zone||reportStoreOriginZoneName(store.id))}</span><h2>شهر ${month}</h2><p>${escapeHtml(store.name||'غير معروف')}</p></article><div class="simple-report-metrics month-detail-metrics"><div><span>كل الطلبات</span><b>${fmtNumber(stats.total)}</b></div><div><span>المكتملة</span><b>${fmtNumber(stats.delivered)}</b></div><div><span>الملغاة</span><b>${fmtNumber(stats.cancelled)}</b></div><div><span>غير المكتملة</span><b>${fmtNumber(stats.incomplete)}</b></div></div><article class="panel"><div class="panel-head"><div><span>طلبات الشهر</span><h3>${fmtNumber(liveRows.length)} طلب متاح التفاصيل من ${fmtNumber(stats.total)} إجمالاً</h3></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>الطلب</th><th>الحالة</th><th>منطقة التوصيل</th><th>أجرة التوصيل</th><th>القيمة</th><th>التاريخ</th></tr></thead><tbody>${liveRows.length?liveRows.map(r=>`<tr><td>${escapeHtml(String(pick(r,['order_number','id'],'—')))}</td><td>${escapeHtml(reportStatusLabel(normalizeStatus(pick(r,['status','order_status'],''))))}</td><td>${escapeHtml(reportSavedDeliveryAreaName(r))}</td><td>${fmtMoney(Number(r.delivery_fee||0))}</td><td>${fmtMoney(reportOrderAmount(r))}</td><td>${reportOrderDate(r)?fmtDate(reportOrderDate(r)):'—'}</td></tr>`).join(''):'<tr><td colspan="6" class="muted-cell">لا توجد تفاصيل طلبات متاحة في هذا الشهر.</td></tr>'}</tbody></table></div></article></section>`;
   document.getElementById('backToSimpleStoreReport')?.addEventListener('click',()=>renderSimpleStoreReport(storeId,year));
   root.scrollIntoView({behavior:'smooth',block:'start'});
 }
 async function renderReportsPage(){
   const content=document.getElementById('content');content.innerHTML=`<section class="loading-panel"><div class="spinner"></div><h2>جارٍ تجهيز تقارير المتاجر...</h2><p>يتم تحميل الطلبات وحساب التقرير الشهري والسنوي لكل متجر.</p></section>`;
-  const r=await loadReportsData();if(!r.ok){content.innerHTML=`<section class="empty-state"><div class="empty-icon">📊</div><span class="pill">إدارة هلا طلب</span><h2>تعذر تحميل التقارير</h2><p>${escapeHtml(r.error||'خطأ غير معروف')}</p><p>تأكد من صلاحية قراءة orders.</p></section>`;return;}
+  const r=await loadReportsData();if(!r.ok){content.innerHTML=`<section class="empty-state"><div class="empty-icon">📊</div><span class="pill">إدارة هلا طلب</span><h2>تعذر تحميل التقارير</h2><p>${escapeHtml(r.error||'خطأ غير معروف')}</p><p>تأكد من تنفيذ SQL ربط التقارير ومن صلاحية القراءة.</p></section>`;return;}
   reportsPageState.orders=r.orders;reportsPageState.stores=r.stores;reportsPageState.profiles=r.profiles;reportsPageState.zones=r.zones;reportsPageState.areas=r.areas;reportsPageState.dateField=r.dateField;
   const years=monthlyReportYears(r.orders);const selected=years[0]||new Date().getFullYear();
   content.innerHTML=`<section class="dashboard-hero simple-reports-hero"><div><span class="pill">إدارة هلا طلب</span><h2>تقارير المتاجر</h2><p>كل متجر له تقرير مستقل. افتح المتجر لمشاهدة التقرير السنوي ثم افتح أي شهر لمشاهدة طلباته.</p></div><label class="simple-report-year">السنة<select id="simpleReportYear">${years.map(y=>`<option value="${y}" ${y===selected?'selected':''}>${y}</option>`).join('')}</select></label></section><div id="simpleReportsRoot"></div>`;
