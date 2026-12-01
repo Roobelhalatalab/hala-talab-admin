@@ -1,6 +1,6 @@
 importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
 
-const CACHE_NAME = 'hala-talab-admin-v73-campaign-submit-fix';
+const CACHE_NAME = 'hala-talab-admin-v74-campaign-lookup-fix';
 const BASE = '/hala-talab-admin/';
 const APP_SHELL = [
   BASE,
@@ -11,7 +11,7 @@ const APP_SHELL = [
   BASE + 'teaser-ads.html',
   BASE + 'teaser-ads.js?v=2',
   BASE + 'customer-campaigns.html',
-  BASE + 'customer-campaigns.js?v=4',
+  BASE + 'customer-campaigns.js?v=5',
   BASE + 'supabase.js',
   BASE + 'config.js',
   BASE + 'icon-192.png',
