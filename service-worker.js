@@ -1,13 +1,15 @@
 importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
 
-const CACHE_NAME = 'hala-talab-admin-v68-draws-review';
+const CACHE_NAME = 'hala-talab-admin-v71-campaign-routes';
 const BASE = '/hala-talab-admin/';
 const APP_SHELL = [
   BASE,
   BASE + 'index.html',
   BASE + 'manifest.webmanifest',
   BASE + 'styles.css?v=67.0',
-  BASE + 'app.js?v=67.1',
+  BASE + 'app.js?v=69-teasers',
+  BASE + 'customer-campaigns.html',
+  BASE + 'customer-campaigns.js?v=2',
   BASE + 'supabase.js',
   BASE + 'config.js',
   BASE + 'icon-192.png',
