@@ -107,6 +107,12 @@ async function handleLogin(event) {
   if (!await verifyAdmin(data.user)) { await supabase.auth.signOut(); return renderLogin('هذا الحساب غير مخوّل للدخول إلى لوحة الإدارة.'); }
   renderDashboard(data.user);
 }
+let adminPageReadGeneration=0;
+function beginAdminPageRead(page) {
+  const generation=++adminPageReadGeneration;
+  const node=document.getElementById('content');
+  return ()=>generation===adminPageReadGeneration && node===document.getElementById('content') && document.querySelector('.nav-item[data-page].active')?.dataset.page===page;
+}
 function renderDashboard(user) {
   app.innerHTML = `<div class="dashboard-shell"><aside class="sidebar" id="sidebar"><div class="sidebar-brand"><div class="brand-mark small">هـ</div><div><strong>هلا طلب</strong><span>لوحة الإدارة</span></div></div><nav class="sidebar-nav">${navItems.map(([id,label],i)=>`<button class="nav-item ${i===0?'active':''}" data-page="${id}"><span>${icons[id]}</span>${label}</button>`).join('')}<a class="nav-item" href="./teaser-ads.html" style="text-decoration:none"><span>📢</span>الإعلانات التشويقية</a><a class="nav-item" href="./customer-campaigns.html" style="text-decoration:none"><span>🔔</span>إشعارات العملاء</a></nav><button id="logoutBtn" class="nav-item logout"><span>${icons.logout}</span>تسجيل الخروج</button></aside><div class="main-area"><header class="topbar"><button id="menuBtn" class="icon-btn mobile-only">${icons.menu}</button><div class="page-title"><span>الإدارة</span><h1 id="pageTitle">لوحة المتابعة اليومية</h1></div><div class="top-actions"><button id="pushEnableBtn" class="icon-btn notification-bell" aria-label="تفعيل إشعارات الهاتف" title="تفعيل إشعارات الهاتف">📲</button><button id="phoneVerifyBellBtn" class="icon-btn notification-bell pin-bell" aria-label="طلبات تأكيد الهاتف" title="طلبات تأكيد الهاتف">📱<span id="phoneVerifyBellBadge" class="notification-badge hidden">0</span></button><button id="pinBellBtn" class="icon-btn notification-bell pin-bell" aria-label="طلبات استرجاع PIN" title="طلبات استرجاع PIN">🔐<span id="pinBellBadge" class="notification-badge hidden">0</span></button><div class="admin-chip"><div class="avatar">${escapeHtml((user.email||'A')[0].toUpperCase())}</div><div><strong>مدير النظام</strong><span>${escapeHtml(user.email||'')}</span></div></div></div></header><main class="content" id="content"></main></div><div class="sidebar-overlay" id="sidebarOverlay"></div></div>`;
   wireDashboard(); wireAdminNotifications(); wirePhonePush(user); renderStageTwoDashboard(); consumePushDeepLinkFromUrl();
@@ -513,18 +519,36 @@ function normalizeAccountRoleV39(value='customer') {
   if (['admin','superadmin'].includes(s)) return 'admin';
   return 'customer';
 }
-async function safeAdminAccountIdentityV39() {
+// FIX4: PostgREST caps a response; read account RPCs in bounded, ordered pages.
+async function readAdminAccountPages(name, filter = null) {
+  const rows=[];
+  const size=500;
+  for(let page=0;page<100;page++) {
+    let request=supabase.rpc(name);
+    if(filter) request=filter(request);
+    const {data,error}=await request.order('user_id',{ascending:true}).range(rows.length,rows.length+size-1);
+    if(error) return {data:null,error};
+    if(!Array.isArray(data)) return {data:null,error:{message:'ACCOUNT_RPC_INVALID_RESULT'}};
+    if(!data.length) return {data:rows,error:null};
+    if(rows.length && String(data[0].user_id)<=String(rows[rows.length-1].user_id))
+      return {data:null,error:{message:'ACCOUNT_RPC_PAGE_ORDER_CHANGED'}};
+    rows.push(...data);
+  }
+  return {data:null,error:{message:'ACCOUNT_RPC_PAGE_LIMIT'}};
+}
+async function safeAdminAccountIdentityV39(driversOnly=false) {
   try {
-    const {data,error}=await supabase.rpc('admin_account_identity_v39');
+    const {data,error}=driversOnly ? await readAdminAccountPages('admin_account_identity_v39',q=>q.in('account_role',['driver','courier'])) : await supabase.rpc('admin_account_identity_v39');
     return error?{ok:false,rows:[],error:error.message}:{ok:true,rows:data||[]};
   } catch(e){ return {ok:false,rows:[],error:String(e)}; }
 }
 async function safeAdminAccountIdentityV57() {
   try {
-    let {data,error}=await supabase.rpc('admin_customer_identity_v57');
+    let {data,error}=await readAdminAccountPages('admin_customer_identity_v57');
     if(!error) return {ok:true,rows:data||[],v57:true};
-    // Fallback فقط حتى لا تتوقف الصفحة إذا لم يُشغَّل SQL بعد.
-    ({data,error}=await supabase.rpc('admin_account_identity_v39'));
+    // Only fall back if the newer RPC is absent; never mask pagination or access errors.
+    if(!['PGRST202','42883'].includes(error.code)) return {ok:false,rows:[],error:error.message,v57:true};
+    ({data,error}=await readAdminAccountPages('admin_account_identity_v39'));
     return error?{ok:false,rows:[],error:error.message}:{ok:true,rows:data||[],v57:false};
   } catch(e){ return {ok:false,rows:[],error:String(e),v57:false}; }
 }
@@ -577,7 +601,7 @@ function mergeCustomerIdentityFallback(rows, fallbackMap) {
 async function safeAdminUsers() {
   try {
     const [{data,error},identityR,ordersR]=await Promise.all([
-      supabase.rpc('admin_list_users'),
+      readAdminAccountPages('admin_list_users'),
       safeAdminAccountIdentityV57(),
       safeRows('orders')
     ]);
@@ -792,8 +816,11 @@ function wireMobileAdminQuickActions(){
   document.querySelectorAll('[data-mobile-admin-page]').forEach(b=>b.addEventListener('click',()=>navigateAdminPage(b.dataset.mobileAdminPage)));
 }
 async function renderStageTwoDashboard() {
+  if(document.querySelector('.nav-item[data-page].active')?.dataset.page!=='dashboard')return;
+  const isCurrent=beginAdminPageRead('dashboard');
   renderLoading();
   const d=await loadPolishDashboardData();
+  if(!isCurrent())return;
   const rows=d.recent.rows||[];
   const recentHtml=rows.length?rows.slice(0,6).map(row=>{const no=pick(row,['order_number','number','id']);const customer=pick(row,['customer_name','customer_full_name','user_name','name'],'عميل');const store=pick(row,['store_name','restaurant_name','partner_name'],'—');const status=statusLabel(pick(row,['status','order_status'],'—'));const amount=numericPick(row,['total_amount','grand_total','total','amount','final_total','order_total']);return `<tr><td>${escapeHtml(String(no).slice(0,18))}</td><td>${escapeHtml(customer)}</td><td>${escapeHtml(store)}</td><td><span class="status-pill">${escapeHtml(status)}</span></td><td>${amount?fmtMoney(amount):'—'}</td><td>${fmtDate(d.dateField?row[d.dateField]:orderDateValue(row))}</td></tr>`;}).join(''):`<tr><td colspan="7" class="muted-cell">لا توجد طلبات ظاهرة حاليًا.</td></tr>`;
   document.getElementById('content').innerHTML=`
@@ -1667,7 +1694,7 @@ function buildDriverRows(orders,profiles,reviews,documents,archivedStats=[]){
 }
 async function loadDriversAdminData(){
   const [ordersR,profilesR,reviewsR,docsR,controlsR,assignmentsR,storesR,identityR,archiveR]=await Promise.all([
-    fetchAdminRows('orders'),fetchAdminRows('partner_profiles'),fetchAdminRows('admin_driver_reviews','reviewed_at'),fetchAdminRows('admin_driver_documents','created_at'),fetchAdminRows('admin_user_controls','updated_at'),fetchAdminRows('driver_delivery_scope','updated_at'),fetchAdminRows('stores','created_at'),safeAdminAccountIdentityV39(),supabase.rpc('ht_admin_archived_driver_stats_v1')
+    fetchAdminRows('orders'),fetchAdminRows('partner_profiles'),fetchAdminRows('admin_driver_reviews','reviewed_at'),fetchAdminRows('admin_driver_documents','created_at'),fetchAdminRows('admin_user_controls','updated_at'),fetchAdminRows('driver_delivery_scope','updated_at'),fetchAdminRows('stores','created_at'),safeAdminAccountIdentityV39(true),supabase.rpc('ht_admin_archived_driver_stats_v1')
   ]);
   if(!ordersR.ok) return {ok:false,error:ordersR.error};
   if(archiveR.error) return {ok:false,error:'تعذر قراءة إحصائيات السائقين المؤرشفة: '+archiveR.error.message};
@@ -1771,7 +1798,7 @@ ${expected}`,'') ?? '';
   return true;
 }
 async function saveDriverReview(row){const status=document.getElementById('driverReviewStatus')?.value||'pending';const notes=document.getElementById('driverReviewNotes')?.value?.trim()||'';const btn=document.getElementById('saveDriverReview'),box=document.getElementById('driverReviewMessage');btn.disabled=true;btn.textContent='جارٍ الحفظ...';box.innerHTML='';const {data:{user}}=await supabase.auth.getUser();const payload={driver_id:row.id,review_status:status,notes,reviewed_by:user?.id||null,reviewed_at:new Date().toISOString()};const {data,error}=await supabase.from('admin_driver_reviews').upsert(payload,{onConflict:'driver_id'}).select().maybeSingle();btn.disabled=false;btn.textContent='حفظ المراجعة';if(error){box.innerHTML=`<div class="alert error">تعذر حفظ المراجعة: ${escapeHtml(error.message)}. شغّل ملف admin_stage5_rls.sql مرة واحدة.</div>`;return;}driversPageState.reviews.set(String(row.id),data||payload);box.innerHTML='<div class="alert success">تم حفظ مراجعة السائق بنجاح.</div>';applyDriversFilters();}
-async function renderDriversPage(){const content=document.getElementById('content');content.innerHTML=`<section class="loading-panel"><div class="spinner"></div><h2>جارٍ تحميل السائقين...</h2><p>يتم تجهيز السائقين وحالات المراجعة.</p></section>`;const d=await loadDriversAdminData();if(!d.ok){content.innerHTML=`<section class="empty-state"><div class="empty-icon">🚚</div><span class="pill">إدارة هلا طلب</span><h2>تعذر قراءة بيانات السائقين</h2><p>${escapeHtml(d.error||'خطأ غير معروف')}</p><p>شغّل ملف <b>admin_stage5_rls.sql</b> ثم أعد المحاولة.</p></section>`;return;}driversPageState.rows=d.rows;driversPageState.filtered=d.rows;driversPageState.orders=d.orders;driversPageState.profiles=new Map(d.profiles.map(p=>[String(p.id),p]));driversPageState.reviews=new Map(d.reviews.map(r=>[String(r.driver_id),r]));driversPageState.controls=new Map((d.controls||[]).map(r=>[String(r.user_id),r]));driversPageState.documents=d.documents;driversPageState.assignments=new Map((d.assignments||[]).map(r=>[String(r.driver_id),r]));driversPageState.stores=new Map((d.stores||[]).map(r=>[String(r.id),r]));
+async function renderDriversPage(){if(document.querySelector('.nav-item[data-page].active')?.dataset.page!=='drivers')return;const isCurrent=beginAdminPageRead('drivers');const content=document.getElementById('content');content.innerHTML=`<section class="loading-panel"><div class="spinner"></div><h2>جارٍ تحميل السائقين...</h2><p>يتم تجهيز السائقين وحالات المراجعة.</p></section>`;const d=await loadDriversAdminData();if(!isCurrent())return;if(!d.ok){content.innerHTML=`<section class="empty-state"><div class="empty-icon">🚚</div><span class="pill">إدارة هلا طلب</span><h2>تعذر قراءة بيانات السائقين</h2><p>${escapeHtml(d.error||'خطأ غير معروف')}</p><p>تحقق من سبب الخطأ قبل تعديل أي صلاحية، ثم أعد المحاولة.</p></section>`;return;}driversPageState.rows=d.rows;driversPageState.filtered=d.rows;driversPageState.orders=d.orders;driversPageState.profiles=new Map(d.profiles.map(p=>[String(p.id),p]));driversPageState.reviews=new Map(d.reviews.map(r=>[String(r.driver_id),r]));driversPageState.controls=new Map((d.controls||[]).map(r=>[String(r.user_id),r]));driversPageState.documents=d.documents;driversPageState.assignments=new Map((d.assignments||[]).map(r=>[String(r.driver_id),r]));driversPageState.stores=new Map((d.stores||[]).map(r=>[String(r.id),r]));
   const reviewCounts={pending:0,approved:0,rejected:0,suspended:0};const accessCounts={active:0,suspended:0,blocked:0,monitor:0};d.rows.forEach(r=>{const rv=driverReviewFor(r.id).review_status||'pending';if(reviewCounts[rv]!==undefined)reviewCounts[rv]++;const av=String(driverControlFor(r.id).access_status||'active');if(accessCounts[av]!==undefined)accessCounts[av]++;});
   content.innerHTML=`<section class="dashboard-hero"><div><span class="pill">إدارة يومية</span><h2>السائقون</h2><p>تابع السائقين، آخر نشاط، عدد التوصيلات، المستندات وحالة المراجعة من شاشة واحدة واضحة.</p></div><button id="refreshDrivers" class="secondary-btn">↻ تحديث السائقين</button></section>
   <section class="store-summary-grid">${actionMetricCard('إجمالي السائقين',fmtNumber(d.rows.length),'كل حسابات السائقين','🚚','drivers-access','all')}${actionMetricCard('نشطون',fmtNumber(accessCounts.active),'مسموح لهم باستلام الطلبات','✅','drivers-access','active')}${actionMetricCard('موقوفون مؤقتًا',fmtNumber(accessCounts.suspended),'موقوفون إداريًا وقابلون للإرجاع','⏸️','drivers-access','suspended')}${actionMetricCard('موقوفون نهائيًا',fmtNumber(accessCounts.blocked),'محظورون من التشغيل حتى إعادة فتحهم','⛔','drivers-access','blocked')}</section>
@@ -1886,8 +1913,11 @@ async function saveUserPermissions(row) {
   const fresh=await loadUsersAdminData();if(fresh.ok){usersPageState.rows=fresh.rows;usersPageState.filtered=fresh.rows;const updated=fresh.rows.find(r=>String(r.user_id)===String(row.user_id));if(updated)usersPageState.selected=updated;applyUsersFilters();}
 }
 async function renderUsersPage() {
+  if(document.querySelector('.nav-item[data-page].active')?.dataset.page!=='users')return;
+  const isCurrent=beginAdminPageRead('users');
   const content=document.getElementById('content');content.innerHTML=`<section class="loading-panel"><div class="spinner"></div><h2>جارٍ تحميل المستخدمين...</h2><p>يتم تجهيز الحسابات والصلاحيات.</p></section>`;
   const [{data:{user}},r]=await Promise.all([supabase.auth.getUser(),loadUsersAdminData()]);
+  if(!isCurrent())return;
   if(!r.ok){content.innerHTML=`<section class="empty-state"><div class="empty-icon">👥</div><span class="pill">إدارة هلا طلب</span><h2>تعذر قراءة المستخدمين</h2><p>${escapeHtml(r.error||'خطأ غير معروف')}</p><p>تحقق من جلسة الإدارة وصلاحية استدعاء دوال المستخدمين؛ لا تغيّر سياسات RLS قبل معرفة الخطأ.</p></section>`;return;}
   // Stage 13: never present a partial admin_list_users result as a complete customer count.
   // Compare only registered v57 customer IDs with IDs returned by admin_list_users.
@@ -3857,7 +3887,7 @@ function renderRealtimeMonitorPage(){
 function wireDashboard() {
   const sidebar=document.getElementById('sidebar'), overlay=document.getElementById('sidebarOverlay'); const close=()=>{sidebar.classList.remove('open');overlay.classList.remove('show');};
   document.getElementById('menuBtn')?.addEventListener('click',()=>{sidebar.classList.toggle('open');overlay.classList.toggle('show');}); overlay.addEventListener('click',close);
-  document.querySelectorAll('.nav-item[data-page]').forEach(btn=>btn.addEventListener('click',()=>{stopRealtimeMonitorAutoRefresh();document.querySelectorAll('.nav-item[data-page]').forEach(x=>x.classList.remove('active'));btn.classList.add('active');const label=btn.textContent.trim();document.getElementById('pageTitle').textContent=label;btn.dataset.page==='dashboard'?renderStageTwoDashboard():btn.dataset.page==='orders'?renderOrdersPage():btn.dataset.page==='stores'?renderStoresPage():btn.dataset.page==='zones'?renderZoneBoundaryEditor():btn.dataset.page==='drivers'?renderDriversPage():btn.dataset.page==='users'?renderUsersPage():btn.dataset.page==='reports'?renderReportsPage():btn.dataset.page==='monitor'?renderRealtimeMonitorPage():btn.dataset.page==='system'?renderSystemPage():btn.dataset.page==='settings'?renderSecurityPage():renderPlaceholder(btn.dataset.page,label);close();}));
+  document.querySelectorAll('.nav-item[data-page]').forEach(btn=>btn.addEventListener('click',()=>{++adminPageReadGeneration;stopRealtimeMonitorAutoRefresh();document.querySelectorAll('.nav-item[data-page]').forEach(x=>x.classList.remove('active'));btn.classList.add('active');const label=btn.textContent.trim();document.getElementById('pageTitle').textContent=label;btn.dataset.page==='dashboard'?renderStageTwoDashboard():btn.dataset.page==='orders'?renderOrdersPage():btn.dataset.page==='stores'?renderStoresPage():btn.dataset.page==='zones'?renderZoneBoundaryEditor():btn.dataset.page==='drivers'?renderDriversPage():btn.dataset.page==='users'?renderUsersPage():btn.dataset.page==='reports'?renderReportsPage():btn.dataset.page==='monitor'?renderRealtimeMonitorPage():btn.dataset.page==='system'?renderSystemPage():btn.dataset.page==='settings'?renderSecurityPage():renderPlaceholder(btn.dataset.page,label);close();}));
   document.getElementById('logoutBtn').addEventListener('click',async()=>{
     try{ await deactivateCurrentPushDevice(); }catch(_){}
     await supabase.auth.signOut();
