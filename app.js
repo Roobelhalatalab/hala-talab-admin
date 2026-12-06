@@ -865,7 +865,12 @@ function pickupOrderTime(row) {
   if (!row?.scheduled_pickup_at) return 'غير محدد';
   const d=new Date(row.scheduled_pickup_at);
   if (!Number.isFinite(d.getTime())) return 'غير محدد';
-  return d.toLocaleString('ar-IQ',{timeZone:'Asia/Baghdad',dateStyle:'short',timeStyle:'short'});
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
+    timeZone:'Asia/Baghdad', day:'2-digit', month:'2-digit',
+    hour:'2-digit', minute:'2-digit', hourCycle:'h23'
+  }).formatToParts(d).map(p => [p.type,p.value]));
+  const hour = Number(parts.hour);
+  return `${parts.day}/${parts.month} • ${hour % 12 || 12}:${parts.minute} ${hour < 12 ? 'صباحاً' : 'مساءً'}`;
 }
 function fulfillmentStatusLabel(row) {
   const status=normalizeStatus(pick(row,['status','order_status'],''));
@@ -3910,21 +3915,12 @@ function wireDashboard() {
   });
 }
 function renderAdminAuthRetry() {
-  app.innerHTML = `<main class="auth-shell"><section class="auth-card"><h2>تعذر التحقق من الجلسة مؤقتاً</h2><p>تحقق من الاتصال وحاول مرة أخرى. لم يتم تسجيل خروجك بسبب خطأ الاتصال.</p><button id="retryAdminSession" class="primary-btn" type="button">إعادة المحاولة</button><button id="exitAdminSession" type="button">تسجيل الخروج</button></section></main>`;
+  app.innerHTML = `<main class="auth-shell"><section class="auth-card"><h2>تعذر التحقق من الجلسة مؤقتاً</h2><p>تحقق من الاتصال وحاول مرة أخرى. لم يتم تسجيل خروجك بسبب خطأ الاتصال.</p><button id="retryAdminSession" class="primary-btn" type="button">إعادة المحاولة</button></section></main>`;
   document.getElementById('retryAdminSession').addEventListener('click', (event) => {
     event.currentTarget.disabled = true;
-    document.getElementById('exitAdminSession').disabled = true;
     void boot();
   });
-  document.getElementById('exitAdminSession').addEventListener('click', async (event) => {
-    event.currentTarget.disabled = true;
-    document.getElementById('retryAdminSession').disabled = true;
-    try {
-      const { error } = await supabase.auth.signOut({ scope: 'local' });
-      if (error) throw error;
-      renderLogin();
-    } catch (_) { renderAdminAuthRetry(); }
-  });
+
 }
 async function openVerifiedAdmin(user) {
   try {
