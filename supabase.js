@@ -22,12 +22,26 @@ export const supabase = isSupabaseConfigured()
 
 // Always verify admin privileges on the server. User-editable metadata must
 // never grant access to the admin dashboard.
-export async function verifyAdmin(user) {
-  if (!supabase || !user?.id) return false;
-  const { data, error } = await supabase.rpc('hala_is_admin');
-  if (error) {
-    console.warn('Admin verification failed:', error.message);
-    return false;
+export async function checkAdminAccess(user, expectedAccessToken = null) {
+  if (!supabase || !user?.id) return 'denied';
+  try {
+    const before = await supabase.auth.getSession();
+    const session = before.data?.session;
+    if (before.error || !session?.access_token || session.user?.id !== user.id ||
+        (expectedAccessToken !== null && session.access_token !== expectedAccessToken)) return 'retry';
+    const { data, error } = await supabase.rpc('hala_is_admin');
+    if (error) return 'retry';
+    const after = await supabase.auth.getSession();
+    if (after.error || after.data?.session?.user?.id !== user.id ||
+        after.data?.session?.access_token !== session.access_token) return 'retry';
+    if (data === true) return 'allowed';
+    if (data === false) return 'denied';
+    return 'retry';
+  } catch (_) {
+    return 'retry';
   }
-  return data === true;
+}
+
+export async function verifyAdmin(user) {
+  return (await checkAdminAccess(user)) === 'allowed';
 }

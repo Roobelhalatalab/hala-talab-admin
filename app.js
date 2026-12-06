@@ -1,5 +1,5 @@
 window.__halaBooted = true;
-import { supabase, isSupabaseConfigured, verifyAdmin } from './supabase.js';
+import { supabase, isSupabaseConfigured, checkAdminAccess } from './supabase.js';
 import { APP_CONFIG } from './config.js';
 
 const app = document.getElementById('app');
@@ -104,8 +104,7 @@ async function handleLogin(event) {
   const email = document.getElementById('email').value.trim(); const password = document.getElementById('password').value;
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error || !data.user) return renderLogin(error?.message || 'تعذر تسجيل الدخول.');
-  if (!await verifyAdmin(data.user)) { await supabase.auth.signOut(); return renderLogin('هذا الحساب غير مخوّل للدخول إلى لوحة الإدارة.'); }
-  renderDashboard(data.user);
+  return openVerifiedAdmin(data.user);
 }
 let adminPageReadGeneration=0;
 function beginAdminPageRead(page) {
@@ -861,6 +860,19 @@ function orderSearchText(row) {
   return Object.values(row || {}).filter(v => ['string','number'].includes(typeof v)).join(' ').toLowerCase();
 }
 function orderDisplayNo(row) { return pick(row,['order_number','number','id'],'—'); }
+function isPickupOrder(row) { return row?.fulfillment_type === 'pickup'; }
+function pickupOrderTime(row) {
+  if (!row?.scheduled_pickup_at) return 'غير محدد';
+  const d=new Date(row.scheduled_pickup_at);
+  if (!Number.isFinite(d.getTime())) return 'غير محدد';
+  return d.toLocaleString('ar-IQ',{timeZone:'Asia/Baghdad',dateStyle:'short',timeStyle:'short'});
+}
+function fulfillmentStatusLabel(row) {
+  const status=normalizeStatus(pick(row,['status','order_status'],''));
+  if (isPickupOrder(row) && status==='ready') return 'جاهز للاستلام';
+  if (isPickupOrder(row) && status==='delivered') return 'تم الاستلام';
+  return statusLabel(pick(row,['status','order_status'],'—'));
+}
 function orderStatusKey(row) { return normalizeStatus(pick(row,['status','order_status'],'')); }
 function orderDateValue(row) {
   const field = detectDateField([row]);
@@ -953,13 +965,13 @@ function renderOrdersRows(rows) {
   if (!rows.length) return `<tr><td colspan="8" class="muted-cell">لا توجد طلبات مطابقة للبحث أو الفلتر.</td></tr>`;
   return rows.map(row => {
     const no = orderDisplayNo(row);
-    const status = statusLabel(pick(row,['status','order_status'],'—'));
+    const status = fulfillmentStatusLabel(row);
     const amount = numericPick(row,['total_amount','grand_total','total','amount','final_total','order_total','total_price']);
     const customer = customerLabel(row);
     const store = storeLabel(row);
-    const driver = driverLabel(row);
+    const driver = isPickupOrder(row) ? 'سفري – لا يوجد سائق' : driverLabel(row);
     return `<tr data-order-id="${escapeHtml(String(row.id))}">
-      <td><button class="link-btn order-open" data-id="${escapeHtml(row.id)}">${escapeHtml(String(no).slice(0,24))}</button></td>
+      <td><button class="link-btn order-open" data-id="${escapeHtml(row.id)}">${escapeHtml(String(no).slice(0,24))}</button>${isPickupOrder(row)?` <span class="tag">سفري</span>`:''}</td>
       <td>${escapeHtml(String(customer))}</td>
       <td><strong class="primary-entity">${escapeHtml(String(store))}</strong></td>
       <td>${escapeHtml(String(driver))}</td>
@@ -1027,14 +1039,16 @@ function openOrderDetails(row) {
   const statusRaw = pick(row,['status','order_status'],'');
   const customer = customerLabel(row);
   const store = storeLabel(row);
-  const driver = driverLabel(row);
+  const driver = isPickupOrder(row) ? 'لا يوجد سائق' : driverLabel(row);
   const address = pick(row,['delivery_address','address'],'غير متوفر');
   const overlay = document.createElement('div'); overlay.className='modal-overlay'; overlay.id='orderModal';
   overlay.innerHTML = `<section class="modal-card">
     <div class="modal-head"><div><span class="pill">طلب ${escapeHtml(String(orderDisplayNo(row)).slice(0,24))}</span><h2>تفاصيل الطلب</h2><p class="modal-subtitle">بيانات تشغيلية واضحة للإدارة، مع إخفاء المعرفات التقنية داخل القسم المتقدم.</p></div><button class="icon-btn" id="closeOrderModal">✕</button></div>
     <div class="details-grid admin-order-details">
       ${detailItem('رقم الطلب', orderDisplayNo(row))}
-      ${detailItem('الحالة الحالية', statusLabel(statusRaw))}
+      ${detailItem('الحالة الحالية', fulfillmentStatusLabel(row))}
+      ${detailItem('نوع الطلب', isPickupOrder(row) ? 'استلام من المحل – سفري' : 'توصيل')}
+      ${isPickupOrder(row)?detailItem('موعد الاستلام (العراق)',pickupOrderTime(row)):''}
       ${detailItem('العميل', customer)}
       ${detailItem('هاتف العميل', customerPhone(row))}
       ${detailItem('المتجر', store)}
@@ -1045,10 +1059,10 @@ function openOrderDetails(row) {
       ${detailItem('الخصم', fmtMoney(discount))}
       ${detailItem('طريقة الدفع', paymentMethodLabel(pick(row,['payment_method'],'')))}
       ${detailItem('حالة الدفع', paymentStatusLabel(pick(row,['payment_status'],'')))}
-      ${detailItem('عنوان التوصيل', address)}
+      ${isPickupOrder(row)?'':detailItem('عنوان التوصيل', address)}
       ${detailItem('تاريخ الطلب', fmtDate(orderDateValue(row)))}
     </div>
-    <div class="status-editor"><label>تحديث حالة الطلب<select id="orderStatusSelect">${statusOptionsHtml(statusRaw)}</select></label><button class="primary-btn compact" id="saveOrderStatus">حفظ الحالة</button></div>
+    ${isPickupOrder(row)?'<p class="panel-note">يتم تحديث حالة السفري من تطبيق الشركاء.</p>':`<div class="status-editor"><label>تحديث حالة الطلب<select id="orderStatusSelect">${statusOptionsHtml(statusRaw)}</select></label><button class="primary-btn compact" id="saveOrderStatus">حفظ الحالة</button></div>`}
     <div id="orderStatusMessage"></div>
     <details class="raw-details"><summary>البيانات التقنية / بقية حقول الطلب</summary><div class="raw-grid">${Object.entries(row).map(([k,v])=>detailItem(k, typeof v==='object'?JSON.stringify(v):v)).join('')}</div></details>
   </section>`;
@@ -1056,7 +1070,7 @@ function openOrderDetails(row) {
   const close=()=>overlay.remove();
   document.getElementById('closeOrderModal').addEventListener('click',close);
   overlay.addEventListener('click',e=>{ if(e.target===overlay) close(); });
-  document.getElementById('saveOrderStatus').addEventListener('click',()=>updateOrderStatus(row));
+  document.getElementById('saveOrderStatus')?.addEventListener('click',()=>updateOrderStatus(row));
 }
 
 async function updateOrderStatus(row) {
@@ -1967,6 +1981,7 @@ function reportCanonicalZoneName(value) {
   return raw;
 }
 function reportSavedDeliveryAreaName(row) {
+  if (isPickupOrder(row)) return 'سفري – استلام من المحل';
   const snap=String(row?.delivery_area_name||'').trim();
   if (snap && snap!=='null') return reportCanonicalZoneName(snap);
   const area=reportsPageState.areas?.get(String(row?.delivery_area_id||''));
@@ -3894,12 +3909,53 @@ function wireDashboard() {
     renderLogin();
   });
 }
+function renderAdminAuthRetry() {
+  app.innerHTML = `<main class="auth-shell"><section class="auth-card"><h2>تعذر التحقق من الجلسة مؤقتاً</h2><p>تحقق من الاتصال وحاول مرة أخرى. لم يتم تسجيل خروجك بسبب خطأ الاتصال.</p><button id="retryAdminSession" class="primary-btn" type="button">إعادة المحاولة</button><button id="exitAdminSession" type="button">تسجيل الخروج</button></section></main>`;
+  document.getElementById('retryAdminSession').addEventListener('click', (event) => {
+    event.currentTarget.disabled = true;
+    document.getElementById('exitAdminSession').disabled = true;
+    void boot();
+  });
+  document.getElementById('exitAdminSession').addEventListener('click', async (event) => {
+    event.currentTarget.disabled = true;
+    document.getElementById('retryAdminSession').disabled = true;
+    try {
+      const { error } = await supabase.auth.signOut({ scope: 'local' });
+      if (error) throw error;
+      renderLogin();
+    } catch (_) { renderAdminAuthRetry(); }
+  });
+}
+async function openVerifiedAdmin(user) {
+  try {
+    const before = await supabase.auth.getSession();
+    if (before.error) return renderAdminAuthRetry();
+    if (!before.data?.session?.user) return renderLogin();
+    const expectedToken = before.data.session.access_token;
+    if (!expectedToken || before.data.session.user.id !== user.id) return renderAdminAuthRetry();
+    const result = await checkAdminAccess(user, expectedToken);
+    if (result === 'retry') return renderAdminAuthRetry();
+    const { data, error } = await supabase.auth.getSession();
+    if (error) return renderAdminAuthRetry();
+    if (!data.session?.user) return renderLogin();
+    if (data.session.user.id !== user.id || data.session.access_token !== expectedToken) return renderAdminAuthRetry();
+    if (result === 'denied') {
+      const { error: signOutError } = await supabase.auth.signOut({ scope: 'local' });
+      if (signOutError) return renderAdminAuthRetry();
+      return renderLogin('هذا الحساب غير مخوّل للدخول إلى لوحة الإدارة.');
+    }
+    return renderDashboard(user);
+  } catch (_) { return renderAdminAuthRetry(); }
+}
 async function boot() {
   if (!isSupabaseConfigured()) return renderSetup();
-  const { data } = await supabase.auth.getSession(); const user=data.session?.user;
-  if (!user) return renderLogin();
-  if (!await verifyAdmin(user)) { await supabase.auth.signOut(); return renderLogin('انتهت الجلسة أو لا توجد صلاحية إدارة لهذا الحساب.'); }
-  renderDashboard(user);
+  try {
+    const { data, error } = await supabase.auth.getSession();
+    if (error) return renderAdminAuthRetry();
+    const user = data.session?.user;
+    if (!user) return renderLogin();
+    return await openVerifiedAdmin(user);
+  } catch (_) { return renderAdminAuthRetry(); }
 }
 boot();
 
