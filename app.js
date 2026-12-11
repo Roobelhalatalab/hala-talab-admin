@@ -130,6 +130,7 @@ function renderSetup() {
   app.innerHTML = `<main class="auth-shell"><section class="brand-panel"><div class="brand-mark">هـ</div><div><span class="eyebrow">Hala Talab Admin</span><h1>لوحة إدارة هلا طلب</h1><p>أدخل بيانات Supabase العامة في js/config.js لتفعيل الدخول.</p></div></section><section class="auth-card setup-card"><div class="auth-card-head"><span class="pill">إدارة هلا طلب</span><h2>إعداد الاتصال</h2><p>ضع Project URL و Publishable key فقط.</p></div><div class="security-note"><strong>أمان مهم</strong><span>لا تستخدم service_role أو أي Secret key داخل الويب.</span></div></section></main>`;
 }
 function renderLogin(message = '') {
+  document.getElementById('phoneVerificationCodeModal')?.remove();
   app.innerHTML = `<main class="auth-shell"><section class="brand-panel"><div class="brand-mark">هـ</div><div><span class="eyebrow">Hala Talab Admin</span><h1>إدارة المنظومة من مكان واحد</h1><p>لوحة ويب مخصصة لحسابات الإدارة فقط، مرتبطة بنفس Supabase الخاص بهلا طلب.</p></div><div class="brand-points"><div><b>01</b><span>متابعة الطلبات والمنصة</span></div><div><b>02</b><span>إدارة المتاجر والسائقين</span></div><div><b>03</b><span>تقارير وصلاحيات الإدارة</span></div></div></section><section class="auth-card"><div class="auth-card-head"><span class="pill">بوابة الإدارة</span><h2>تسجيل الدخول</h2><p>استخدم حساب الإدارة المخوّل في Supabase.</p></div>${message ? `<div class="alert error">${escapeHtml(message)}</div>` : ''}<form id="loginForm" class="form-stack"><label>البريد الإلكتروني<input id="email" type="email" autocomplete="email" required /></label><label>كلمة المرور<input id="password" type="password" autocomplete="current-password" required minlength="6" /></label><button id="loginBtn" class="primary-btn" type="submit">دخول لوحة الإدارة</button></form><p class="auth-foot">الدخول مقيد بصلاحية <b>admin</b>.</p></section></main>`;
   document.getElementById('loginForm').addEventListener('submit', handleLogin);
 }
@@ -3308,6 +3309,50 @@ function refreshSupportUnread(){
   };
   const next=supportUnreadQueue.then(run,run);supportUnreadQueue=next.catch(()=>{});return next;
 }
+// R23: resolve only accounts referenced by the support list; never persist names locally.
+async function resolveSupportAccountNames(customerRows,partnerRows){
+  const uuid=v=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v||''));
+  const ids=values=>[...new Set(values.filter(uuid).map(String))];
+  const cleanName=v=>String(v||'').trim();
+  const chunks=async(values,query)=>{
+    const results=[];
+    for(let i=0;i<values.length;i+=100){
+      try{const {data,error}=await query(values.slice(i,i+100));if(error)throw error;results.push(...(Array.isArray(data)?data:[]));}
+      catch(e){console.warn('Support identity lookup failed:',e.message||String(e));}
+    }
+    return results;
+  };
+  const userIds=ids(customerRows.map(r=>r.customer_id).concat(partnerRows.map(r=>r.user_id)));
+  const partnerIds=ids(partnerRows.map(r=>r.user_id));
+  const storeIds=ids(partnerRows.map(r=>r.store_id));
+  const [identity,profiles,stores]=await Promise.all([
+    chunks(userIds,async group=>{
+      let result=await supabase.rpc('admin_customer_identity_v57').select('user_id,metadata_full_name,account_role').in('user_id',group);
+      if(result.error&&['PGRST202','42883'].includes(result.error.code))result=await supabase.rpc('admin_account_identity_v39').select('user_id,metadata_full_name,account_role').in('user_id',group);
+      return result;
+    }),
+    chunks(partnerIds,group=>supabase.from('partner_profiles').select('id,full_name,partner_type').in('id',group)),
+    chunks(storeIds,group=>supabase.from('stores').select('id,owner_id,name').in('id',group))
+  ]);
+  const byUser=new Map(identity.map(r=>[String(r.user_id),r]));
+  const byPartner=new Map(profiles.map(r=>[String(r.id),r]));
+  const byStore=new Map(stores.map(r=>[String(r.id),r]));
+  for(const row of customerRows){
+    row.__supportName=cleanName(byUser.get(String(row.customer_id))?.metadata_full_name);
+  }
+  for(const row of partnerRows){
+    const user=byUser.get(String(row.user_id));
+    const profile=byPartner.get(String(row.user_id));
+    const store=byStore.get(String(row.store_id));
+    const ownedStore=store&&String(store.owner_id)===String(row.user_id)?store:null;
+    const role=String(profile?.partner_type||user?.account_role||'').toLowerCase();
+    row.__supportRole=['driver','courier'].includes(role)||String(row.category||'').startsWith('driver_')?'driver':ownedStore||['store','business','merchant','restaurant','store_owner'].includes(role)?'store':role;
+    row.__supportName=(row.__supportRole==='store'?cleanName(ownedStore?.name):'')||cleanName(profile?.full_name)||cleanName(user?.metadata_full_name);
+  }
+}
+function supportAccountDisplay(row){
+  return row.__supportName||systemShort(pick(row,['customer_id','user_id','partner_id','owner_id','driver_id'],'—'));
+}
 async function loadSupportOnly(){
   const read=async tables=>{
     for(const table of tables){
@@ -3318,6 +3363,7 @@ async function loadSupportOnly(){
     return null;
   };
   const [customer,partner]=await Promise.all([read(['customer_support_conversations','support_tickets']),read(['partner_support_tickets'])]);
+  await resolveSupportAccountNames(customer?.rows||[],partner?.rows||[]);
   if(customer){systemPageState.support=customer.rows;systemPageState.supportTable=customer.table;}
   if(partner){systemPageState.partnerSupport=partner.rows;systemPageState.partnerSupportTable=partner.table;}
   systemPageState.supportListError=!customer||!partner;
@@ -3501,12 +3547,13 @@ async function openSupportConversation(conversationId, requestedSource='') {
     if(!error&&data){conversation=data;const key=requestedSource==='partner'?'partnerSupport':'support';systemPageState[key].push(data);}
   }
   if(!conversation){alert('تعذر العثور على التذكرة.');return;}
+  if(!conversation.__supportName)await resolveSupportAccountNames(source==='customer'?[conversation]:[],source==='partner'?[conversation]:[]);
   let messages=[];try{messages=await loadSupportConversationMessages(source,conversation);}catch(e){alert('تعذر فتح رسائل الدعم: '+e.message);return;}
   const overlay=document.createElement('div');overlay.className='modal-overlay';overlay.id='supportConversationModal';
   const subject=pick(conversation,['subject_ar','subject','subject_en','title'],'محادثة دعم');
   overlay.dataset.supportSource=source;
   overlay.dataset.supportConversationId=String(conversation.id||'');
-  overlay.innerHTML=`<section class="modal-card support-modal"><div class="modal-head"><div><span class="pill">${source==='partner'?'دعم المتجر / السائق':'دعم العميل'}</span><h2>${escapeHtml(subject)}</h2><p class="modal-subtitle">المحادثة تتحدث تلقائيًا عند وصول أي رسالة جديدة.</p></div><button class="icon-btn" id="closeSupportModal">✕</button></div><div class="support-message-list" id="supportMessageList">${renderSupportMessageRows(messages,source,conversation)}</div><form id="supportReplyForm" class="support-reply-composer"><label>رد الإدارة<textarea id="supportReplyText" rows="4" maxlength="2000" placeholder="اكتب الرد هنا..." required></textarea></label><div class="support-reply-actions"><span id="supportReplyMessage" class="panel-note"></span><button class="primary-btn compact" id="sendSupportReply" type="submit">إرسال الرد</button></div></form></section>`;
+  overlay.innerHTML=`<section class="modal-card support-modal"><div class="modal-head"><div><span class="pill">${source==='partner'?'دعم المتجر / السائق':'دعم العميل'}</span><h2>${escapeHtml(subject)}</h2><p class="modal-subtitle">${escapeHtml(supportAccountDisplay(conversation))}</p><p class="modal-subtitle">المحادثة تتحدث تلقائيًا عند وصول أي رسالة جديدة.</p></div><button class="icon-btn" id="closeSupportModal">✕</button></div><div class="support-message-list" id="supportMessageList">${renderSupportMessageRows(messages,source,conversation)}</div><form id="supportReplyForm" class="support-reply-composer"><label>رد الإدارة<textarea id="supportReplyText" rows="4" maxlength="2000" placeholder="اكتب الرد هنا..." required></textarea></label><div class="support-reply-actions"><span id="supportReplyMessage" class="panel-note"></span><button class="primary-btn compact" id="sendSupportReply" type="submit">إرسال الرد</button></div></form></section>`;
   document.getElementById('supportConversationModal')?.remove();
   document.body.appendChild(overlay);
   if(document.visibilityState==='visible'){
@@ -3576,7 +3623,7 @@ async function runSecurityIssue(kind,id,button,issue){
   const key=`${kind}:${id}`;
   if(securityActionsInFlight.has(key))return;
   const history=!!systemPageState.securityHistory[systemPageState.tab];
-  if(history&&!confirm('إعادة عرض أو إصدار الرمز قد يغير الرمز السابق حسب إعدادات الخادم. هل تريد المتابعة؟'))return;
+  if(history&&!confirm(kind==='phone'?'هل تريد عرض رمز التأكيد لهذا الطلب مرة أخرى؟':'إعادة عرض أو إصدار الرمز قد يغير الرمز السابق حسب إعدادات الخادم. هل تريد المتابعة؟'))return;
   securityActionsInFlight.add(key);button.disabled=true;
   try{await verifySecurityAction(kind,id,history);await issue(id);}
   catch(e){alert('تعذر إصدار الرمز: '+securityActionError(e));}
@@ -3654,9 +3701,9 @@ function renderSystemSupport() {
   const storeWarning = (supportUnreadState.error ? `<div class="inline-alert warning">تعذر تحديث عداد رسائل الدعم. المحادثات تبقى متاحة.</div>` : '')+(systemPageState.supportListError?`<div class="inline-alert warning">تعذر تحديث بعض محادثات الدعم؛ تعرض آخر بيانات متاحة.</div>`:'');
   if (!systemPageState.supportTable && !systemPageState.partnerSupportTable) return `<section class="empty-state compact-empty"><h3>جداول الدعم غير متاحة</h3></section>`;
   const customerRows=(systemPageState.support||[]).map(r=>({...r,__source:'customer',__actor:'العميل'}));
-  const partnerRows=(systemPageState.partnerSupport||[]).map(r=>({...r,__source:'partner',__actor:supportActorLabel(pick(r,['partner_type','role','sender_role','type'],'partner'),'متجر / سائق')}));
+  const partnerRows=(systemPageState.partnerSupport||[]).map(r=>({...r,__source:'partner',__actor:supportActorLabel(r.__supportRole||pick(r,['partner_type','role','sender_role','type'],'partner'),'متجر / سائق')}));
   const rows=[...customerRows,...partnerRows].sort((a,b)=>Number(supportUnreadCount(b.__source,b.id)>0)-Number(supportUnreadCount(a.__source,a.id)>0)||new Date(pick(b,['updated_at','created_at'],0))-new Date(pick(a,['updated_at','created_at'],0)));
-  return `${storeWarning}<div class="system-section-head support-section-head"><div><h3>الدعم والشكاوى</h3><p>رسائل العميل والمتجر والسائق في مكان واحد، مع إمكانية الرد من لوحة الإدارة.</p></div><span class="tag">${fmtNumber(rows.length)} محادثة · ${supportUnreadState.error?'العداد غير متاح':fmtNumber(supportUnreadState.count)+' رسالة غير مقروءة'}</span></div><div class="table-wrap"><table class="data-table"><thead><tr><th>المصدر</th><th>الموضوع</th><th>الحساب</th><th>الحالة</th><th>آخر تحديث</th><th>الإجراء</th></tr></thead><tbody>${rows.length ? rows.map((r)=>`<tr><td><span class="tag">${escapeHtml(r.__actor)}</span></td><td>${escapeHtml(pick(r,['subject_ar','subject','title'],'بدون موضوع'))}${supportUnreadCount(r.__source,r.id)?` <span class="support-new-tag">${fmtNumber(supportUnreadCount(r.__source,r.id))} جديدة</span>`:''}</td><td>${escapeHtml(systemShort(pick(r,['customer_id','user_id','partner_id','owner_id','driver_id'],'—')))}</td><td>${escapeHtml(pick(r,['status','state'],'مفتوح'))}</td><td>${fmtDate(pick(r,['updated_at','created_at'],null))}</td><td><button class="secondary-btn tiny" data-support-source="${r.__source}" data-support-open="${escapeHtml(String(r.id||''))}">فتح والرد</button></td></tr>`).join('') : `<tr><td colspan="6" class="muted-cell">لا توجد محادثات دعم حاليًا.</td></tr>`}</tbody></table></div>`;
+  return `${storeWarning}<div class="system-section-head support-section-head"><div><h3>الدعم والشكاوى</h3><p>رسائل العميل والمتجر والسائق في مكان واحد، مع إمكانية الرد من لوحة الإدارة.</p></div><span class="tag">${fmtNumber(rows.length)} محادثة · ${supportUnreadState.error?'العداد غير متاح':fmtNumber(supportUnreadState.count)+' رسالة غير مقروءة'}</span></div><div class="table-wrap"><table class="data-table"><thead><tr><th>المصدر</th><th>الموضوع</th><th>الحساب</th><th>الحالة</th><th>آخر تحديث</th><th>الإجراء</th></tr></thead><tbody>${rows.length ? rows.map((r)=>`<tr><td><span class="tag">${escapeHtml(r.__actor)}</span></td><td>${escapeHtml(pick(r,['subject_ar','subject','title'],'بدون موضوع'))}${supportUnreadCount(r.__source,r.id)?` <span class="support-new-tag">${fmtNumber(supportUnreadCount(r.__source,r.id))} جديدة</span>`:''}</td><td>${escapeHtml(supportAccountDisplay(r))}</td><td>${escapeHtml(pick(r,['status','state'],'مفتوح'))}</td><td>${fmtDate(pick(r,['updated_at','created_at'],null))}</td><td><button class="secondary-btn tiny" data-support-source="${r.__source}" data-support-open="${escapeHtml(String(r.id||''))}">فتح والرد</button></td></tr>`).join('') : `<tr><td colspan="6" class="muted-cell">لا توجد محادثات دعم حاليًا.</td></tr>`}</tbody></table></div>`;
 }
 function wireSystemSupport(){document.querySelectorAll('[data-support-open]').forEach(b=>b.addEventListener('click',()=>openSupportConversation(b.dataset.supportOpen,b.dataset.supportSource||'')));}
 function renderSystemSettings() {
@@ -3786,12 +3833,17 @@ function renderSystemAudit() {
 }
 
 // Phone verification is separate from PIN recovery: distinct requests, codes and RPCs.
+function renderPhoneVerificationTable(rows,emptyText){
+  return `<div class="table-wrap"><table class="data-table"><thead><tr><th>الهاتف</th><th>الحالة</th><th>الطلب</th><th>الإجراء</th></tr></thead><tbody>${rows.length?rows.map(r=>`<tr data-phone-verify-row="${escapeHtml(String(r.id))}"><td dir="ltr">${escapeHtml(r.phone_e164||'—')}</td><td>${escapeHtml(pinResetStatusLabel(r.status))}${r.status==='issued'&&r.code_expires_at?`<br><small>صلاحية الرمز: ${fmtDate(r.code_expires_at)}</small>`:''}</td><td>${fmtDate(r.requested_at)}</td><td>${['pending','issued'].includes(r.status)?`<div class="inline-actions"><button type="button" class="primary-btn tiny" data-phone-verify-issue="${escapeHtml(String(r.id))}">${r.status==='issued'?'عرض / إعادة إرسال الرمز':'إصدار رمز التأكيد'}</button><button type="button" class="secondary-btn tiny" data-phone-verify-call="${escapeHtml(String(r.id))}" ${normalizePhoneForCall(r.phone_e164)?'':'disabled'}>اتصال</button></div>`:'—'}</td></tr>`).join(''):`<tr><td colspan="4">${escapeHtml(emptyText)}</td></tr>`}</tbody></table></div>`;
+}
 function renderCustomerPhoneVerifications(){
   if(!systemPageState.phoneVerificationTable) return `<div class="inline-alert warning">تعذر قراءة طلبات التأكيد: ${escapeHtml(systemPageState.phoneVerificationLoadError||'أعد المحاولة')}</div>`;
   const tab='phone-verification';
-  const open=pendingSecurityRequests(systemPageState.phoneVerifications,'phone');
-  const rows=systemPageState.securityHistory[tab]?latestSecurityRequests(systemPageState.phoneVerifications,'phone').filter(r=>!pendingSecurityRequests([r],'phone').length):open;
-  return `${securityHistoryToolbar(tab,systemPageState.phoneVerificationLoadError)}<section class="pin-recovery-hero"><div><span class="pill">حماية الحسابات</span><h3>تأكيد أرقام العملاء</h3><p>الرمز خاص بتأكيد الهاتف ولا يصلح لاسترجاع PIN. تأكد من صاحب الرقم قبل الإرسال.</p></div><span class="tag">${open.length} بانتظار إصدار الرمز</span></section><div class="table-wrap"><table class="data-table"><thead><tr><th>الهاتف</th><th>الحالة</th><th>الطلب</th><th>الإجراء</th></tr></thead><tbody>${rows.length?rows.map(r=>`<tr data-phone-verify-row="${escapeHtml(String(r.id))}"><td dir="ltr">${escapeHtml(r.phone_e164||'—')}</td><td>${escapeHtml(pinResetStatusLabel(r.status))}</td><td>${fmtDate(r.requested_at)}</td><td>${['pending','issued'].includes(r.status)?`<button class="primary-btn tiny" data-phone-verify-issue="${escapeHtml(String(r.id))}">${r.status==='issued'?'عرض / إعادة إرسال الرمز':'إصدار رمز واتساب'}</button>`:'—'}</td></tr>`).join(''):'<tr><td colspan="4">لا توجد طلبات حالياً.</td></tr>'}</tbody></table></div>`;
+  const all=systemPageState.phoneVerifications;
+  const open=pendingSecurityRequests(all,'phone');
+  const history=!!systemPageState.securityHistory[tab];
+  const rows=history?latestSecurityRequests(all,'phone').filter(r=>!pendingSecurityRequests([r],'phone').length):open;
+  return `${securityHistoryToolbar(tab,systemPageState.phoneVerificationLoadError)}<section class="pin-recovery-hero"><div><span class="pill">حماية الحسابات</span><h3>تأكيد أرقام العملاء</h3><p>الرمز خاص بتأكيد الهاتف ولا يصلح لاسترجاع PIN. تأكد من صاحب الرقم قبل الإرسال.</p></div><span class="tag">${open.length} بانتظار إصدار الرمز</span></section>${renderPhoneVerificationTable(rows,'لا توجد طلبات حالياً.')}`;
 }
 async function issueCustomerPhoneVerification(requestId){
   const request=systemPageState.phoneVerifications.find(r=>String(r.id)===String(requestId));
@@ -3802,13 +3854,26 @@ async function issueCustomerPhoneVerification(requestId){
   if(!row?.verification_code) throw Error('الخادم لم يرجع الرمز');
   const code=String(row.verification_code),phone=String(request.phone_e164||'');
   const message=`رمز تأكيد رقم الهاتف في هلا طلب: ${code}\nهذا رمز تأكيد الهاتف الخاص بك. لا تشارك الرمز مع أي شخص.`;
-  const overlay=document.createElement('div');overlay.className='modal-overlay';
-  overlay.innerHTML=`<section class="modal-card small-modal pin-code-modal"><div class="modal-head"><h3>تأكيد رقم الهاتف — <span dir="ltr">${escapeHtml(code)}</span></h3><button class="icon-btn" id="phoneVerifyClose">×</button></div><p>${escapeHtml(phone)}</p><p>${escapeHtml(message)}</p><div class="inline-actions"><button class="primary-btn" id="phoneVerifyWhatsApp">💬 إرسال عبر واتساب</button><button class="secondary-btn" id="phoneVerifyCopy">نسخ الرمز</button></div></section>`;
+  const overlay=document.createElement('div');overlay.className='modal-overlay';overlay.id='phoneVerificationCodeModal';
+  overlay.innerHTML=`<section class="modal-card small-modal pin-code-modal" role="dialog" aria-modal="true" aria-labelledby="phoneVerifyTitle"><div class="modal-head"><div><span class="pill">تأكيد الهاتف</span><h2 id="phoneVerifyTitle">رمز تأكيد رقم الهاتف</h2><p class="modal-subtitle">رقم العميل: <span dir="ltr">${escapeHtml(phone||'غير متوفر')}</span></p></div><button type="button" class="icon-btn" id="phoneVerifyClose" aria-label="إغلاق">×</button></div><label>رمز التأكيد<input id="phoneVerifyCodeValue" dir="ltr" type="text" value="${escapeHtml(code)}" readonly autocomplete="off" spellcheck="false" style="text-align:center;font-size:1.6rem;font-weight:800;letter-spacing:3px;width:100%"></label><div class="pin-ready-message"><strong>رسالة واتساب جاهزة:</strong><p>${escapeHtml(message).replace(/\n/g,'<br>')}</p></div><div class="inline-actions pin-contact-actions"><button type="button" class="primary-btn" id="phoneVerifyWhatsApp" ${normalizePhoneForWhatsApp(phone)?'':'disabled'}>إرسال عبر واتساب</button><button type="button" class="secondary-btn" id="phoneVerifyCall" ${normalizePhoneForCall(phone)?'':'disabled'}>اتصال</button><button type="button" class="secondary-btn" id="phoneVerifyCopy">نسخ الرمز</button></div><p class="panel-note" id="phoneVerifyActionStatus" role="status" aria-live="polite"></p><p class="muted-cell">تأكد من صاحب الرقم قبل إرسال الرمز. فتح واتساب يجهز الرسالة فقط. إذا لم يكن لدى العميل واتساب، ارجع إلى هذه النافذة واضغط اتصال. أغلق النافذة بعد الانتهاء من التواصل مع العميل.</p></section>`;
+  document.getElementById('phoneVerificationCodeModal')?.remove();
   document.body.appendChild(overlay);
-  overlay.querySelector('#phoneVerifyClose').onclick=()=>overlay.remove();
-  overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove();});
-  overlay.querySelector('#phoneVerifyWhatsApp').onclick=()=>{const n=normalizePhoneForWhatsApp(phone);if(!n)return alert('رقم غير صالح');window.open(`https://wa.me/${n}?text=${encodeURIComponent(message)}`,'_blank','noopener,noreferrer');};
-  overlay.querySelector('#phoneVerifyCopy').onclick=()=>navigator.clipboard.writeText(code).catch(()=>alert(code));
+  const close=()=>overlay.remove();
+  overlay.querySelector('#phoneVerifyClose').onclick=close;
+  overlay.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+  overlay.querySelector('#phoneVerifyWhatsApp').onclick=()=>{const n=normalizePhoneForWhatsApp(phone);if(!n)return alert('رقم غير صالح');overlay.querySelector('#phoneVerifyActionStatus').textContent='يمكنك الرجوع إلى الإدارة واستخدام الاتصال أو نسخ الرمز.';window.open(`https://wa.me/${n}?text=${encodeURIComponent(message)}`,'_blank','noopener,noreferrer');};
+  overlay.querySelector('#phoneVerifyCall').onclick=()=>openPhoneCall(phone);
+  overlay.querySelector('#phoneVerifyCopy').onclick=async()=>{
+    const field=overlay.querySelector('#phoneVerifyCodeValue');
+    const btn=overlay.querySelector('#phoneVerifyCopy');
+    const status=overlay.querySelector('#phoneVerifyActionStatus');
+    let copied=false;
+    try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(code);copied=true;}}catch(_){}
+    if(!copied){field.focus();field.select();field.setSelectionRange(0,field.value.length);try{copied=document.execCommand('copy')===true;}catch(_){}}
+    btn.textContent=copied?'تم نسخ الرمز ✓':'نسخ الرمز';
+    status.textContent=copied?'تم نسخ رمز التأكيد.':'تم تحديد الرمز؛ اختر نسخ من قائمة الجهاز.';
+  };
+  overlay.querySelector('#phoneVerifyClose').focus();
 }
 function focusPendingPhoneVerification(){
   if(pendingAdminNavigationTarget?.type!=='phone_verification' || !pendingAdminNavigationTarget.id) return;
@@ -3824,6 +3889,10 @@ function focusPendingPhoneVerification(){
 }
 function wireCustomerPhoneVerifications(){
   wireSecurityHistory('phone-verification');
+  document.querySelectorAll('[data-phone-verify-call]').forEach(b=>b.addEventListener('click',()=>{
+    const request=systemPageState.phoneVerifications.find(r=>String(r.id)===String(b.dataset.phoneVerifyCall));
+    if(request)openPhoneCall(request.phone_e164);
+  }));
   setTimeout(focusPendingPhoneVerification,60);
   document.querySelectorAll('[data-phone-verify-issue]').forEach(b=>b.addEventListener('click',async()=>{
     await runSecurityIssue('phone',b.dataset.phoneVerifyIssue,b,issueCustomerPhoneVerification);
@@ -4295,6 +4364,7 @@ function wireDashboard() {
   document.getElementById('menuBtn')?.addEventListener('click',()=>{sidebar.classList.toggle('open');overlay.classList.toggle('show');}); overlay.addEventListener('click',close);
   document.querySelectorAll('.nav-item[data-page]').forEach(btn=>btn.addEventListener('click',()=>{++adminPageReadGeneration;stopRealtimeMonitorAutoRefresh();stopOrdersAutoRefresh();document.querySelectorAll('.nav-item[data-page]').forEach(x=>x.classList.remove('active'));btn.classList.add('active');if(btn.dataset.page==='system')systemPageState.tab=btn.dataset.systemTarget||'home';const label=btn.textContent.trim();document.getElementById('pageTitle').textContent=label;btn.dataset.page==='orders'?renderOrdersPage():btn.dataset.page==='stores'?renderStoresPage():btn.dataset.page==='zones'?renderZoneBoundaryEditor():btn.dataset.page==='drivers'?renderDriversPage():btn.dataset.page==='users'?renderUsersPage():btn.dataset.page==='reports'?renderReportsPage():btn.dataset.page==='monitor'?renderRealtimeMonitorPage():btn.dataset.page==='system'?renderSystemPage():btn.dataset.page==='settings'?renderSecurityPage():renderPlaceholder(btn.dataset.page,label);close();}));
   document.getElementById('logoutBtn').addEventListener('click',async()=>{
+    document.getElementById('phoneVerificationCodeModal')?.remove();
     stopOrdersAutoRefresh();
     try{ await deactivateCurrentPushDevice(); }catch(_){}
     await supabase.auth.signOut();
