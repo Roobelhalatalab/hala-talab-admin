@@ -67,9 +67,43 @@ const icons = {
   reports: '📊', monitor: '📡', system: '⚙', settings: '🛡️', logout: '↪', menu: '☰', bell: '🔔'
 };
 
+
+const adminNavPaths = {
+ orders:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+ stores:'<path d="M3 10l2-6h14l2 6M3 10v2a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0v-2M5 15v5h14v-5M10 20v-5h4v5"/>',
+ zones:'<path d="M12 21s7-5 7-12a7 7 0 1 0-14 0c0 7 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/>',
+ drivers:'<path d="M3 6h12v11H3zM15 10h4l2 4v3h-6"/><circle cx="7" cy="18" r="2" fill="white"/><circle cx="18" cy="18" r="2" fill="white"/>',
+ users:'<circle cx="10" cy="7" r="3"/><path d="M3 20v-2a7 7 0 0 1 14 0v2M17 4a3 3 0 0 1 0 6M19 14a5 5 0 0 1 3 5"/>',
+ reports:'<path d="M4 20h16M6 17V9M12 17V4M18 17v-6"/>',
+ monitor:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M6 11h3l2-3 3 5 2-2h2"/>',
+ system:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/><circle cx="12" cy="12" r="7"/>',
+ settings:'<path d="M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/><path d="m9 12 2 2 4-4"/>',
+ marketing:'<path d="M3 10v4h4l10 4V6L7 10H3ZM7 14l2 6h3l-2-5M20 9l2-2M20 15l2 2"/>',
+ menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+ logout:'<path d="M10 4H4v16h6M9 12h12m-4-4 4 4-4 4"/>',
+ arrow:'<path d="m14 6-6 6 6 6"/>', back:'<path d="m10 6 6 6-6 6M16 12H3"/>',
+ refresh:'<path d="M20 10a8 8 0 1 0-2 8M20 4v6h-6"/>',
+ gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8C3 8 6 1 10 4l2 4Zm0 0c9 0 6-7 2-4l-2 4Z"/>',
+ video:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3Z"/>',
+ bell:'<path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5l-2 3ZM10 20h4"/>',
+ link:'<path d="m10 14 4-4M8 16l-2 2a3.5 3.5 0 0 1-5-5l4-4a3.5 3.5 0 0 1 5 0M14 8l2-2a3.5 3.5 0 0 1 5 5l-4 4a3.5 3.5 0 0 1-5 0"/>',
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+ lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>',
+ deviceOn:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="m7 12 3 3 7-7"/>',
+ deviceOff:'<path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5l-2 3ZM10 20h4M3 3l18 18"/>',
+ devicePending:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ deviceError:'<path d="M12 3 2 20h20L12 3ZM12 9v4M12 17h.01"/>',
+ phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 17h2"/>',
+ support:'<path d="M4 14v-3a8 8 0 0 1 16 0v3M4 12h3v6H4a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2ZM20 12h-3v6h3a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2ZM17 18c0 2-2 3-5 3"/>',
+ finance:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M7 15h4"/>',
+ list:'<path d="M8 5h12M8 12h12M8 19h12M3 5h1M3 12h1M3 19h1"/>',
+ update:'<path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/>',
+ season:'<path d="m12 3 2.6 5.5 6 .8-4.3 4.2 1 6-5.3-2.8-5.3 2.8 1-6L3.4 9.3l6-.8L12 3Z"/>'
+};
+function adminNavIcon(name){return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${adminNavPaths[name]||adminNavPaths.grid}</svg>`;}
+
 const navItems = [
-  ['dashboard', 'لوحة المتابعة اليومية'],
-  ['orders', 'الطلبات'],
+  ['orders', 'إدارة الطلبات والمتابعة'],
   ['stores', 'المتاجر / المطاعم'],
   ['zones', 'رسم حدود الزونات'],
   ['drivers', 'السائقون'],
@@ -113,8 +147,15 @@ function beginAdminPageRead(page) {
   return ()=>generation===adminPageReadGeneration && node===document.getElementById('content') && document.querySelector('.nav-item[data-page].active')?.dataset.page===page;
 }
 function renderDashboard(user) {
-  app.innerHTML = `<div class="dashboard-shell"><aside class="sidebar" id="sidebar"><div class="sidebar-brand"><div class="brand-mark small">هـ</div><div><strong>هلا طلب</strong><span>لوحة الإدارة</span></div></div><nav class="sidebar-nav">${navItems.map(([id,label],i)=>`<button class="nav-item ${i===0?'active':''}" data-page="${id}"><span>${icons[id]}</span>${label}</button>`).join('')}<a class="nav-item" href="./teaser-ads.html" style="text-decoration:none"><span>📢</span>الإعلانات التشويقية</a><a class="nav-item" href="./customer-campaigns.html" style="text-decoration:none"><span>🔔</span>إشعارات العملاء</a></nav><button id="logoutBtn" class="nav-item logout"><span>${icons.logout}</span>تسجيل الخروج</button></aside><div class="main-area"><header class="topbar"><button id="menuBtn" class="icon-btn mobile-only">${icons.menu}</button><div class="page-title"><span>الإدارة</span><h1 id="pageTitle">لوحة المتابعة اليومية</h1></div><div class="top-actions"><button id="pushEnableBtn" class="icon-btn notification-bell" aria-label="تفعيل إشعارات الهاتف" title="تفعيل إشعارات الهاتف">📲</button><button id="phoneVerifyBellBtn" class="icon-btn notification-bell pin-bell" aria-label="طلبات تأكيد الهاتف" title="طلبات تأكيد الهاتف">📱<span id="phoneVerifyBellBadge" class="notification-badge hidden">0</span></button><button id="pinBellBtn" class="icon-btn notification-bell pin-bell" aria-label="طلبات استرجاع PIN" title="طلبات استرجاع PIN">🔐<span id="pinBellBadge" class="notification-badge hidden">0</span></button><div class="admin-chip"><div class="avatar">${escapeHtml((user.email||'A')[0].toUpperCase())}</div><div><strong>مدير النظام</strong><span>${escapeHtml(user.email||'')}</span></div></div></div></header><main class="content" id="content"></main></div><div class="sidebar-overlay" id="sidebarOverlay"></div></div>`;
-  wireDashboard(); wireAdminNotifications(); wirePhonePush(user); renderStageTwoDashboard(); consumePushDeepLinkFromUrl();
+  app.innerHTML = `<div class="dashboard-shell"><aside class="sidebar" id="sidebar"><div class="sidebar-brand"><div class="brand-mark small">هـ</div><div><strong>هلا طلب</strong><span>لوحة الإدارة</span></div></div><nav class="sidebar-nav">${navItems.map(([id,label],i)=>`<button class="nav-item ${i===0?'active':''}" data-page="${id}"><span>${adminNavIcon(id)}</span>${label}</button>`).join('')}</nav><button id="logoutBtn" class="nav-item logout"><span>${adminNavIcon("logout")}</span>تسجيل الخروج</button></aside><div class="main-area"><header class="topbar"><button id="menuBtn" class="icon-btn mobile-only">${adminNavIcon("menu")}</button><div class="page-title"><span>الإدارة</span><h1 id="pageTitle">إدارة الطلبات والمتابعة</h1></div><div class="top-actions"><button id="pushEnableBtn" class="icon-btn notification-bell" aria-label="تفعيل إشعارات الهاتف" title="إشعارات هذا الجهاز" data-push-state="pending">${adminNavIcon("devicePending")}</button><button id="phoneVerifyBellBtn" class="icon-btn notification-bell pin-bell" aria-label="طلبات تأكيد الهاتف" title="طلبات تأكيد الهاتف">${adminNavIcon("phone")}<span id="phoneVerifyBellBadge" class="notification-badge hidden">0</span></button><button id="pinBellBtn" class="icon-btn notification-bell pin-bell" aria-label="طلبات استرجاع PIN" title="طلبات استرجاع PIN">${adminNavIcon("lock")}<span id="pinBellBadge" class="notification-badge hidden">0</span></button><button id="supportBellBtn" class="icon-btn notification-bell" aria-label="رسائل الدعم" title="رسائل الدعم">${adminNavIcon("support")}<span id="supportBellBadge" class="notification-badge hidden" aria-live="polite">0</span></button><div class="admin-chip"><div class="avatar">${escapeHtml((user.email||'A')[0].toUpperCase())}</div><div><strong>مدير النظام</strong><span>${escapeHtml(user.email||'')}</span></div></div></div></header><main class="content" id="content"></main></div><div class="sidebar-overlay" id="sidebarOverlay"></div></div>`;
+  wireDashboard(); wireAdminNotifications(); wirePhonePush(user);
+  const initialUrl=new URL(window.location.href);
+  const initialSection=initialUrl.searchParams.get('admin_section');
+  if(!initialUrl.searchParams.get('admin_target') && SYSTEM_GROUPS.some(g=>g.id===initialSection)){
+    navigateAdminPage('system',initialSection);
+    initialUrl.searchParams.delete('admin_section');
+    window.history.replaceState({},document.title,initialUrl.pathname+initialUrl.search+initialUrl.hash);
+  }else{renderOrdersPage();consumePushDeepLinkFromUrl();}
 }
 
 
@@ -140,7 +181,7 @@ function oneSignalPushSnapshot(OneSignal){
     id,
     token,
     healthy: permission && optedIn && Boolean(id) && Boolean(token),
-    paused: permission && !optedIn && Boolean(id) && Boolean(token),
+    paused: permission && !optedIn,
     pending: permission && (!id || !token),
   };
 }
@@ -159,16 +200,26 @@ function wirePhonePush(user) {
 
   let registeredSubscriptionId = '';
   let registrationError = '';
+  let registrationTask = null;
+  let deviceActionBusy = false;
+  const isCurrent = () => document.getElementById('pushEnableBtn') === btn;
 
   const setState = (state) => {
+    if (!isCurrent()) return;
+    const labels = {
+      on: ['deviceOn','إشعارات هذا الجهاز مفعلة ومسجلة للإدارة'],
+      paused: ['deviceOff','إشعارات هذا الجهاز متوقفة'],
+      pending: ['devicePending','جارٍ إكمال تسجيل إشعارات هذا الجهاز'],
+      server_error: ['deviceError','تسجيل إشعارات الجهاز يحتاج إصلاح'],
+      blocked: ['deviceOff','الإشعارات مرفوضة من إعدادات الجهاز'],
+      unsupported: ['deviceOff','الإشعارات غير مدعومة على هذا المتصفح'],
+      off: ['bell','تفعيل إشعارات هذا الجهاز'],
+    };
+    const [icon,label] = labels[state] || labels.off;
     btn.dataset.pushState = state;
-    if (state === 'on') { btn.textContent='✅'; btn.title='إشعارات الهاتف مفعلة ومسجلة للإدارة'; btn.setAttribute('aria-label','إشعارات الهاتف مفعلة'); }
-    else if (state === 'paused') { btn.textContent='🔕'; btn.title='إشعارات الهاتف متوقفة على هذا الجهاز'; btn.setAttribute('aria-label','إشعارات الهاتف متوقفة'); }
-    else if (state === 'pending') { btn.textContent='⏳'; btn.title='جارٍ إكمال تسجيل إشعارات هذا الجهاز'; btn.setAttribute('aria-label','جارٍ إكمال تسجيل الإشعارات'); }
-    else if (state === 'server_error') { btn.textContent='⚠️'; btn.title='اشتراك الهاتف موجود لكن تسجيله في نظام الإدارة لم يكتمل'; btn.setAttribute('aria-label','تسجيل جهاز الإدارة يحتاج إصلاح'); }
-    else if (state === 'blocked') { btn.textContent='🚫'; btn.title='الإشعارات مرفوضة من إعدادات الجهاز'; btn.setAttribute('aria-label','الإشعارات مرفوضة من إعدادات الجهاز'); }
-    else if (state === 'unsupported') { btn.textContent='—'; btn.title='الإشعارات غير مدعومة على هذا المتصفح'; btn.setAttribute('aria-label','الإشعارات غير مدعومة'); }
-    else { btn.textContent='📲'; btn.title='تفعيل إشعارات الهاتف'; btn.setAttribute('aria-label','تفعيل إشعارات الهاتف'); }
+    btn.innerHTML = adminNavIcon(icon);
+    btn.title = label;
+    btn.setAttribute('aria-label',label);
   };
 
   const classify = (OneSignal) => {
@@ -189,24 +240,34 @@ function wirePhonePush(user) {
     const s = oneSignalPushSnapshot(OneSignal);
     if (!s.healthy) return s;
     if (registeredSubscriptionId === s.id) return s;
-    try {
-      await registerAdminPushDevice(s.id);
-      registeredSubscriptionId = s.id;
-      registrationError = '';
-    } catch (e) {
-      registrationError = e?.message || String(e);
-      console.warn('Admin push device registration failed:', e);
-      throw e;
+    if (registrationTask) {
+      await registrationTask;
+      if (registeredSubscriptionId === s.id) return s;
+      return ensureRegistered(OneSignal);
     }
+    registrationTask = (async () => {
+      try {
+        await registerAdminPushDevice(s.id);
+        registeredSubscriptionId = s.id;
+        registrationError = '';
+      } catch (e) {
+        registrationError = e?.message || String(e);
+        console.warn('Admin push device registration failed:', e);
+        throw e;
+      }
+    })();
+    try { await registrationTask; } finally { registrationTask = null; }
     return s;
   };
 
   const refreshWith = async (OneSignal) => {
+    if (!isCurrent() || deviceActionBusy) return null;
     try {
       const snapshot = oneSignalPushSnapshot(OneSignal);
       if (snapshot.healthy) {
         try { await ensureRegistered(OneSignal); } catch (_) {}
       }
+      if (!isCurrent() || deviceActionBusy) return snapshot;
       const [state] = classify(OneSignal);
       setState(state);
       return snapshot;
@@ -230,8 +291,10 @@ function wirePhonePush(user) {
     const finalState = await waitForHealthyPush(OneSignal, 20000);
     if (!finalState.healthy) throw new Error('لم يكتمل إنشاء اشتراك OneSignal لهذا الجهاز.');
     await ensureRegistered(OneSignal);
+    const current=oneSignalPushSnapshot(OneSignal);
+    if (!current.healthy || registeredSubscriptionId !== current.id) throw new Error('تغير اشتراك الجهاز أثناء التسجيل، حاول مرة أخرى.');
     setState('on');
-    return finalState;
+    return current;
   };
 
   const openManager = (OneSignal) => {
@@ -242,13 +305,15 @@ function wirePhonePush(user) {
     const idText = s.id ? `${s.id.slice(0,8)}…${s.id.slice(-6)}` : 'سيُنشأ تلقائيًا';
     const overlay = document.createElement('div');
     overlay.className='modal-overlay'; overlay.id='pushManagerModal';
-    overlay.innerHTML=`<section class="modal-card small-modal"><div class="modal-head"><div><span class="pill">إشعارات الإدارة</span><h2>إشعارات هذا الجهاز</h2><p class="modal-subtitle">الحالة: <strong>${escapeHtml(statusText)}</strong></p></div><button class="icon-btn" id="pushManagerClose">×</button></div><div class="push-health-box"><div><span>إذن النظام</span><strong>${s.permission?'مسموح':'غير مسموح'}</strong></div><div><span>اشتراك OneSignal</span><strong>${s.optedIn?'مفعّل':'غير مفعّل'}</strong></div><div><span>Subscription ID</span><strong dir="ltr">${escapeHtml(idText)}</strong></div><div><span>مسجل في نظام الإدارة</span><strong>${registered?'نعم ✓':'ليس بعد'}</strong></div></div><div class="inline-actions push-manager-actions"><button class="primary-btn" id="pushRepairBtn">ربط الإشعارات الآن</button>${s.healthy?'<button class="secondary-btn" id="pushStopBtn">إيقاف إشعارات هذا الجهاز</button>':''}</div><div id="pushManagerMessage" class="panel-note">${registrationError?escapeHtml(registrationError):''}</div></section>`;
+    overlay.setAttribute('role','dialog'); overlay.setAttribute('aria-modal','true'); overlay.setAttribute('aria-label','إشعارات هذا الجهاز');
+    overlay.innerHTML=`<section class="modal-card small-modal push-device-card"><div class="modal-head"><div><span class="pill">إشعارات الإدارة</span><h2>إشعارات هذا الجهاز</h2><p class="modal-subtitle">الحالة: <strong>${escapeHtml(statusText)}</strong></p></div><button class="icon-btn" id="pushManagerClose" aria-label="إغلاق">×</button></div><p class="push-device-note">التفعيل والإيقاف يخصّان هذا الجهاز فقط، ولا يغيّران إشعارات أجهزة الإدارة الأخرى أو عدادات الرسائل داخل اللوحة.</p><div class="push-health-box"><div><span>إذن النظام</span><strong>${s.permission?'مسموح':'غير مسموح'}</strong></div><div><span>اشتراك OneSignal</span><strong>${s.optedIn?'مفعّل':'غير مفعّل'}</strong></div><div><span>Subscription ID</span><strong dir="ltr">${escapeHtml(idText)}</strong></div><div><span>مسجل في نظام الإدارة</span><strong>${registered?'نعم ✓':'ليس بعد'}</strong></div></div><div class="inline-actions push-manager-actions"><button class="primary-btn" id="pushRepairBtn">ربط الإشعارات الآن</button>${s.healthy?'<button class="secondary-btn" id="pushStopBtn">إيقاف إشعارات هذا الجهاز</button>':''}</div><div id="pushManagerMessage" class="panel-note">${registrationError?escapeHtml(registrationError):''}</div></section>`;
     document.body.appendChild(overlay);
     const close=()=>overlay.remove(); overlay.querySelector('#pushManagerClose').onclick=close; overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
 
     overlay.querySelector('#pushRepairBtn').onclick=async()=>{
       const repairBtn=overlay.querySelector('#pushRepairBtn'); const msg=overlay.querySelector('#pushManagerMessage');
-      repairBtn.disabled=true; repairBtn.textContent='جارٍ الربط…'; msg.textContent='';
+      if (deviceActionBusy) return;
+      deviceActionBusy=true; repairBtn.disabled=true; if(stopBtn) stopBtn.disabled=true; repairBtn.textContent='جارٍ الربط…'; msg.textContent='';
       try {
         await connectDevice(OneSignal);
         msg.textContent='تم ربط هذا الجهاز بنظام إشعارات الإدارة بنجاح ✓';
@@ -256,15 +321,18 @@ function wirePhonePush(user) {
       } catch (e) {
         registrationError=e?.message||String(e);
         msg.textContent='تعذر الربط: '+registrationError;
-        await refreshWith(OneSignal);
-      } finally { repairBtn.disabled=false; repairBtn.textContent='ربط الإشعارات الآن'; }
+      } finally { deviceActionBusy=false; await refreshWith(OneSignal); repairBtn.disabled=false; if(stopBtn) stopBtn.disabled=false; repairBtn.textContent='ربط الإشعارات الآن'; }
     };
 
     const stopBtn=overlay.querySelector('#pushStopBtn');
     if (stopBtn) stopBtn.onclick=async()=>{
-      stopBtn.disabled=true;
+      if (deviceActionBusy) return;
+      deviceActionBusy=true; stopBtn.disabled=true; overlay.querySelector('#pushRepairBtn').disabled=true;
       try {
-        if (s.id) await unregisterAdminPushDevice(s.id);
+        // Let an already-started registration finish before deactivating this device.
+        if (registrationTask) await registrationTask.catch(()=>{});
+        const currentId=oneSignalPushSnapshot(OneSignal).id || s.id;
+        if (currentId) await unregisterAdminPushDevice(currentId);
         registeredSubscriptionId=''; registrationError='';
         await OneSignal.User.PushSubscription.optOut();
         setState('paused');
@@ -272,7 +340,8 @@ function wirePhonePush(user) {
         setTimeout(close,700);
       } catch (e) {
         overlay.querySelector('#pushManagerMessage').textContent='تعذر الإيقاف: '+(e?.message||String(e));
-      } finally { stopBtn.disabled=false; }
+        if (!registeredSubscriptionId) { registrationError=e?.message||String(e); setState('server_error'); }
+      } finally { deviceActionBusy=false; stopBtn.disabled=false; overlay.querySelector('#pushRepairBtn').disabled=false; }
     };
   };
 
@@ -281,35 +350,46 @@ function wirePhonePush(user) {
       alert('على iPhone و iPad افتح لوحة الإدارة من الأيقونة المثبتة على الشاشة الرئيسية، ثم فعّل الإشعارات مرة واحدة.');
       return;
     }
+    if (deviceActionBusy) return;
+    if (window.__halaOneSignalReady === false && window.__halaOneSignalFailed) { setState('server_error'); alert('تعذر الاتصال بخدمة الإشعارات. حدّث الصفحة وحاول مرة أخرى.'); return; }
     btn.disabled=true;
+    // If the SDK is unavailable, don't leave the control permanently disabled.
+    let started=false;
+    let expired=false;
+    const waitTimer=setTimeout(()=>{ if(!started){expired=true;btn.disabled=false;setState('server_error');} },10000);
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     window.OneSignalDeferred.push(async function(OneSignal) {
+      if (expired || !isCurrent()) return;
+      started=true; clearTimeout(waitTimer);
       try {
         const [state]=classify(OneSignal);
         if (state==='unsupported') { alert('هذا المتصفح لا يدعم إشعارات الويب على هذا الجهاز.'); return; }
         if (state==='blocked') { alert('الإشعارات مرفوضة من إعدادات الجهاز. فعّل السماح بالإشعارات لتطبيق إدارة هلا طلب ثم ارجع للوحة.'); return; }
         if (state==='on' || state==='paused' || state==='server_error') { openManager(OneSignal); return; }
+        deviceActionBusy=true;
         await connectDevice(OneSignal);
         alert('تم تفعيل وربط إشعارات هلا طلب على هذا الجهاز.');
       } catch (error) {
         registrationError=error?.message||String(error);
         console.warn('Push activation failed:', error);
-        await refreshWith(OneSignal);
+        deviceActionBusy=false; await refreshWith(OneSignal);
         openManager(OneSignal);
-      } finally { btn.disabled=false; }
+      } finally { deviceActionBusy=false; btn.disabled=false; }
     });
   });
 
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   window.OneSignalDeferred.push(async function(OneSignal) {
     try {
-      OneSignal.User.PushSubscription.addEventListener('change', async()=>{ registeredSubscriptionId=''; registrationError=''; await refreshWith(OneSignal); });
+      OneSignal.User.PushSubscription.addEventListener('change', async()=>{ if(!isCurrent() || deviceActionBusy) return; if(registeredSubscriptionId!==oneSignalPushSnapshot(OneSignal).id){ registeredSubscriptionId=''; registrationError=''; } await refreshWith(OneSignal); });
       OneSignal.Notifications.addEventListener('permissionChange', async()=>{ await refreshWith(OneSignal); });
       await refreshWith(OneSignal);
     } catch (e) { console.warn('Push listener setup failed:', e); }
   });
   window.addEventListener('hala-onesignal-ready', refresh, { once:true });
+  window.addEventListener('hala-onesignal-failed', ()=>setState('server_error'), { once:true });
   setTimeout(refresh, 1200);
+  setTimeout(()=>{ if(!window.__halaOneSignalReady && !registeredSubscriptionId && btn.dataset.pushState==='pending' && !deviceActionBusy) setState('server_error'); },10000);
 }
 
 
@@ -331,11 +411,13 @@ function consumePushDeepLinkFromUrl() {
       'phone-verification': { page:'system', systemTab:'phone-verification', type:'phone_verification' },
       'stores': { page:'stores', systemTab:null, type:'store_review' },
       'drivers': { page:'drivers', systemTab:null, type:'driver_review' },
+      'support-customer': { page:'system', systemTab:'support', type:'support_message', source:'customer' },
+      'support-partner': { page:'system', systemTab:'support', type:'support_message', source:'partner' },
     };
     const cfg = targets[target];
     if (!cfg) return;
 
-    if (id) pendingAdminNavigationTarget = { page:cfg.page, id, type:cfg.type };
+    if (id) pendingAdminNavigationTarget = { page:cfg.page, id, type:cfg.type, source:cfg.source };
     setTimeout(() => navigateAdminPage(cfg.page, cfg.systemTab), 180);
 
     url.searchParams.delete('admin_target');
@@ -372,20 +454,19 @@ function numericPick(obj, names) { const v = pick(obj,names,null); const n = Num
 function statusLabel(v='') {
   const s=String(v).toLowerCase(); const map={pending:'جديد',new:'جديد',accepted:'مقبول',assigned:'تم تعيين سائق',preparing:'قيد التحضير',ready:'جاهز للاستلام',picked_up:'تم الاستلام',delivered:'تم التسليم',cancelled:'ملغي',canceled:'ملغي',rejected:'ملغي'}; return map[s] || v || '—';
 }
-async function loadDistinctDriversFromOrders(orderTable) {
-  if (!orderTable) return { ok:false, table:null, count:null, source:'orders.driver_id' };
-  try {
-    const { data, error } = await supabase
-      .from(orderTable)
-      .select('driver_id')
-      .not('driver_id', 'is', null)
-      .limit(10000);
-    if (error) return { ok:false, table:orderTable, count:null, source:'orders.driver_id', error:error.message };
-    const ids = new Set((data || []).map(r => r.driver_id).filter(Boolean));
-    return { ok:true, table:orderTable, count:ids.size, source:'orders.driver_id' };
-  } catch (e) {
-    return { ok:false, table:orderTable, count:null, source:'orders.driver_id', error:String(e) };
-  }
+// One lightweight scan for all live-order dashboard indicators; no customer details.
+async function loadLiveOrderIndicators(orderTable){
+  if(!orderTable)return {ok:false,error:'ORDERS_TABLE_UNAVAILABLE'};
+  try{
+    const ids=new Set();let activeOrders=0,lateOrders=0;
+    for await(const batch of readOrderPages({table:orderTable,fields:'id,created_at,status,driver_id'})){
+      for(const row of batch){
+        if(row.driver_id)ids.add(row.driver_id);
+        if(!['delivered','cancelled'].includes(orderViewGroup(row))){activeOrders++;if(rowAgeMinutes(orderDateValue(row))>=45)lateOrders++;}
+      }
+    }
+    return {ok:true,drivers:ids.size,activeOrders,lateOrders};
+  }catch(e){return {ok:false,error:e.message||String(e)};}
 }
 
 function detectDateField(rows) {
@@ -406,13 +487,6 @@ function isTodayLocal(value) {
   const now = new Date();
   return d.getFullYear()===now.getFullYear() && d.getMonth()===now.getMonth() && d.getDate()===now.getDate();
 }
-async function loadAllRows(table, limit=5000) {
-  try {
-    const { data, error } = await supabase.from(table).select('*').limit(limit);
-    if (error) return { ok:false, table, rows:[], error:error.message };
-    return { ok:true, table, rows:data || [] };
-  } catch (e) { return { ok:false, table, rows:[], error:String(e) }; }
-}
 async function loadDashboardData() {
   const cfg = APP_CONFIG.dashboardTables || {};
   const orderCandidates = cfg.orders || ['orders'];
@@ -431,12 +505,7 @@ async function loadDashboardData() {
   if (ordersAll.ok) {
     // Read only today's orders from Supabase; historical first-page results
     // must never determine today's totals.
-    const dayStart = new Date();
-    dayStart.setHours(0, 0, 0, 0);
-    const nextDay = new Date(dayStart);
-    nextDay.setDate(nextDay.getDate() + 1);
-    const startIso = dayStart.toISOString();
-    const endIso = nextDay.toISOString();
+    const {start:startIso,end:endIso}=ordersPeriodBounds('today');
     dateField = 'created_at';
     try {
       const {count, error: countError} = await supabase.from(ordersAll.table)
@@ -446,19 +515,13 @@ async function loadDashboardData() {
         ? {ok:false,count:null,table:ordersAll.table,source:dateField,error:countError.message}
         : {ok:true,count:count||0,table:ordersAll.table,source:dateField};
 
-      let total = 0;
-      let revenueError = null;
-      for (let offset=0; offset<100000; offset+=500) {
-        const {data,error} = await supabase.from(ordersAll.table).select('*')
-          .gte('created_at',startIso).lt('created_at',endIso)
-          .order('created_at',{ascending:false}).range(offset,offset+499);
-        if(error) { revenueError=error; break; }
-        const rows=data||[];
-        total += rows.reduce((sum,row)=>sum+numericPick(row,
-          ['total_amount','grand_total','total','amount','final_total','order_total','total_price']),0);
-        if(rows.length<500) break;
-      }
-      revenue = revenueError ? null : total;
+      let total=0;
+      try{
+        for await(const rows of readOrderPages({table:ordersAll.table,bounds:{start:startIso,end:endIso}})){
+          total+=rows.reduce((sum,row)=>sum+numericPick(row,['total_amount','grand_total','total','amount','final_total','order_total','total_price']),0);
+        }
+        revenue=total;
+      }catch(_){revenue=null;}
       const {data:latest,error:latestError} = await supabase.from(ordersAll.table)
         .select('*').order('created_at',{ascending:false}).limit(8);
       if(!latestError) recent={ok:true,table:ordersAll.table,rows:latest||[]};
@@ -468,11 +531,9 @@ async function loadDashboardData() {
     }
   }
 
-  const drivers = ordersAll.ok
-    ? await loadDistinctDriversFromOrders(ordersAll.table)
-    : { ok:false, table:null, count:null, source:'orders.driver_id' };
-
-  return { ordersAll, todayOrders, stores, drivers, support, recent, revenue, dateField };
+  const indicators=await loadLiveOrderIndicators(ordersAll.ok?ordersAll.table:null);
+  const drivers={ok:indicators.ok,table:ordersAll.table,count:indicators.ok?indicators.drivers:null,source:'orders.driver_id',error:indicators.error};
+  return { ordersAll, todayOrders, stores, drivers, support, recent, revenue, dateField, indicators };
 }
 function metricCard(label, value, note, icon, state='') { return `<article class="metric-card ${state}"><div class="metric-icon">${icon}</div><div><span>${label}</span><strong>${value}</strong><small>${note}</small></div></article>`; }
 function actionMetricCard(label,value,note,icon,action,valueKey=''){return `<button type="button" class="metric-card metric-action-card" data-metric-action="${action}" data-metric-value="${valueKey}"><div class="metric-icon">${icon}</div><div><span>${label}</span><strong>${value}</strong><small>${note}</small></div><span class="metric-action-hint">عرض التفاصيل ←</span></button>`;}
@@ -508,6 +569,7 @@ function humanDurationMinutes(totalMinutes) {
 }
 let pendingAdminNavigationTarget=null;
 async function safeRows(table) {
+  if(table==='orders')return readAllLiveOrders();
   try { const {data,error}=await supabase.from(table).select('*').limit(5000); return error?{ok:false,rows:[],error:error.message}:{ok:true,rows:data||[]}; }
   catch(e){ return {ok:false,rows:[],error:String(e)}; }
 }
@@ -521,7 +583,7 @@ function normalizeAccountRoleV39(value='customer') {
 // FIX4: PostgREST caps a response; read account RPCs in bounded, ordered pages.
 async function readAdminAccountPages(name, filter = null) {
   const rows=[];
-  const size=500;
+  const size=1000;
   for(let page=0;page<100;page++) {
     let request=supabase.rpc(name);
     if(filter) request=filter(request);
@@ -597,12 +659,11 @@ function mergeCustomerIdentityFallback(rows, fallbackMap) {
     };
   });
 }
-async function safeAdminUsers() {
+async function safeAdminUsers({deferFallback=false}={}) {
   try {
-    const [{data,error},identityR,ordersR]=await Promise.all([
+    const [{data,error},identityR]=await Promise.all([
       readAdminAccountPages('admin_list_users'),
-      safeAdminAccountIdentityV57(),
-      safeRows('orders')
+      safeAdminAccountIdentityV57()
     ]);
     if(error) return {ok:false,rows:[],error:error.message};
     if(!identityR.ok) return {ok:false,rows:[],error:'تعذر التحقق من هوية العملاء: '+(identityR.error||'فشل قراءة الدالة')};
@@ -628,8 +689,11 @@ async function safeAdminUsers() {
       if(r.is_anonymous===true) return false;
       return identityR.v57 ? registeredIds.has(String(r.user_id)) : true;
     });
+    // Historical order identity is only a fallback for missing account data.
+    const missing=customers.some(r=>!r.profile_full_name||!r.profile_phone||!r.email);
+    const ordersR=missing&&!deferFallback?await safeRows('orders'):{ok:true,rows:[]};
     const fallbackMap=buildCustomerIdentityFallbackFromOrders(ordersR.ok?ordersR.rows:[]);
-    return {ok:true,rows:mergeCustomerIdentityFallback(customers,fallbackMap),identity_v57:identityR.v57===true,base_count:(data||[]).length,identity_count:identityR.rows.length,registered_count:registeredIds.size};
+    return {ok:true,rows:mergeCustomerIdentityFallback(customers,fallbackMap),fallbackPending:missing&&deferFallback,identity_v57:identityR.v57===true,base_count:(data||[]).length,identity_count:identityR.rows.length,registered_count:registeredIds.size};
   }
   catch(e){ return {ok:false,rows:[],error:String(e)}; }
 }
@@ -641,31 +705,27 @@ function withinDays(value, days=7) {
 // HTA69: Only security-code requests are queried for header notifications.
 // The former general bell performed many unrelated Supabase reads per refresh.
 async function loadAdminNotifications() {
-  const [pinResetR, phoneVerificationR] = await Promise.all([
-    safeRows('phone_pin_reset_requests'),
-    safeRows('customer_phone_verification_requests')
-  ]);
+  const {pin:pinResetR,phone:phoneVerificationR}=await loadSecuritySnapshot();
   const items=[];
   const read=readNotificationKeys();
-  for (const r of pinResetR.rows||[]) {
-    if(!['pending','issued'].includes(String(r.status||'').toLowerCase())) continue;
+  for (const r of pendingSecurityRequests(systemPageState.pinResets,'pin')) {
     const who=r.account_role==='driver'?'سائق':r.account_role==='business'?'متجر':'عميل';
     items.push({type:'pin_reset',group:'pin',status:String(r.status||'').toLowerCase(),id:r.id,label:`طلب استرجاع PIN من ${who}: ${r.phone_e164||''}`,page:'system',systemTab:r.account_role==='customer'?'pin-customers':'pin-partners',icon:'🔐',time:r.requested_at||r.updated_at||null,priority:7});
   }
-  for (const r of phoneVerificationR.rows||[]) {
-    if(!['pending','issued'].includes(String(r.status||'').toLowerCase())) continue;
+  for (const r of pendingSecurityRequests(systemPageState.phoneVerifications,'phone')) {
     items.push({type:'phone_verification',group:'phone',status:String(r.status||'').toLowerCase(),id:r.id,label:`طلب تأكيد رقم هاتف: ${r.phone_e164||''}`,page:'system',systemTab:'phone-verification',icon:'📱',time:r.requested_at||r.created_at||r.updated_at||null,priority:8});
   }
   items.sort((a,b)=>new Date(b.time||0)-new Date(a.time||0));
   items.forEach(i=>i.read=read.has(notificationKey(i)));
   adminNotificationState={items,unread:items.filter(i=>!i.read).length,loadedAt:new Date()};
   updatePinBell(); updatePhoneVerifyBell();
+  for(const [id,result] of [['pinBellBtn',pinResetR],['phoneVerifyBellBtn',phoneVerificationR]]){const el=document.getElementById(id);if(el){if(result.ok)el.removeAttribute('data-security-load-error');else el.setAttribute('data-security-load-error','true');}}
   return adminNotificationState;
 }
 function updatePhoneVerifyBell(){
   const badge=document.getElementById('phoneVerifyBellBadge'); if(!badge)return;
   const n=(adminNotificationState.items||[]).filter(i=>i.group==='phone' && i.type==='phone_verification' && i.status==='pending').length;
-  badge.textContent=n>99?'99+':String(n);badge.classList.toggle('hidden',n===0);
+  const failed=!!systemPageState.phoneVerificationLoadError;badge.textContent=failed?'!':n>99?'99+':String(n);badge.title=failed?'تعذر تحديث طلبات التأكيد':'';badge.classList.toggle('hidden',!failed&&n===0);
 }
 function isSecurityNotification(item){
   return ['pin','access','phone'].includes(String(item?.group||''));
@@ -678,13 +738,16 @@ function updateAdminBell(){
 function updatePinBell(){
   const badge=document.getElementById('pinBellBadge'); if(!badge)return;
   const n=(adminNotificationState.items||[]).filter(i=>i.group==='pin' && i.status==='pending').length;
-  badge.textContent=n>99?'99+':String(n); badge.classList.toggle('hidden',n===0);
+  const failed=!!systemPageState.pinResetLoadError;badge.textContent=failed?'!':n>99?'99+':String(n);badge.title=failed?'تعذر تحديث طلبات الاسترجاع':'';badge.classList.toggle('hidden',!failed&&n===0);
 }
 
 function navigateAdminPage(page, systemTab=null){
-  if(page==='system' && systemTab) systemPageState.tab=systemTab;
+  if(page==='dashboard') page='orders';
   const btn=document.querySelector(`.nav-item[data-page="${page}"]`);
-  if(btn) btn.click();
+  if(btn){
+    if(page==='system'){btn.dataset.systemTarget=systemTab||'home';if(systemTab)systemPageState.securityHistory[systemTab]=false;}
+    try{btn.click();}finally{delete btn.dataset.systemTarget;}
+  }
 }
 
 function markNotificationRead(item){
@@ -742,6 +805,9 @@ async function toggleNotificationPanel(){
 function wireAdminNotifications(){
   const pinBell=document.getElementById('pinBellBtn');
   const phoneBell=document.getElementById('phoneVerifyBellBtn');
+  const supportBell=document.getElementById('supportBellBtn');
+  supportBell?.addEventListener('click',()=>{closeNotificationPanel();navigateAdminPage('system','support');});
+  refreshSupportUnread();
   if(!pinBell && !phoneBell)return;
   const openScope=async group=>{
     if(document.getElementById('adminNotificationPanel'))closeNotificationPanel();
@@ -755,6 +821,7 @@ function wireAdminNotifications(){
   loadAdminNotifications();
   // Preserve the existing realtime subscriptions used elsewhere in system pages.
   startSystemSupportRealtime();
+  startSystemSupportRealtimeSafetyRefresh();
   document.addEventListener('click',e=>{
     const panel=document.getElementById('adminNotificationPanel');
     if(panel && !panel.contains(e.target) && !pinBell?.contains(e.target) && !phoneBell?.contains(e.target))closeNotificationPanel();
@@ -780,9 +847,8 @@ function consumePendingAdminTarget(page){
 }
 
 async function loadPolishDashboardData(){
-  const d=await loadDashboardData();
-  const [storesR,storeReviewsR,profilesR,driverReviewsR,supportR]=await Promise.all([
-    safeRows('stores'),safeRows('admin_store_reviews'),safeRows('partner_profiles'),safeRows('admin_driver_reviews'),safeRows('customer_support_conversations')
+  const [d,storesR,storeReviewsR,profilesR,driverReviewsR,supportR]=await Promise.all([
+    loadDashboardData(),safeRows('stores'),safeRows('admin_store_reviews'),safeRows('partner_profiles'),safeRows('admin_driver_reviews'),safeRows('customer_support_conversations')
   ]);
   const storeReviewMap=new Map((storeReviewsR.rows||[]).map(r=>[String(r.store_id),String(r.review_status||'pending')]));
   const pendingStores=(storesR.rows||[]).filter(r=>(storeReviewMap.get(String(r.id))||'pending')==='pending').length;
@@ -790,14 +856,14 @@ async function loadPolishDashboardData(){
   const drivers=(profilesR.rows||[]).filter(p=>String(p.partner_type||'').toLowerCase()==='driver');
   const pendingDrivers=drivers.filter(p=>(driverReviewMap.get(String(p.id))||'pending')==='pending').length;
   const openSupport=(supportR.rows||[]).filter(c=>!['closed','resolved','done'].includes(String(pick(c,['status','state'],'open')).toLowerCase())).length;
-  const activeOrders=(d.recent?.table||d.ordersAll.table)?(await safeRows('orders')).rows.filter(o=>!['delivered','cancelled'].includes(normalizeStatus(pick(o,['status','order_status'],'')))).length:0;
-  const lateOrders=(await safeRows('orders')).rows.filter(o=>{const st=normalizeStatus(pick(o,['status','order_status'],''));return !['delivered','cancelled'].includes(st)&&rowAgeMinutes(orderDateValue(o))>=45;}).length;
+  if(!d.indicators.ok)throw new Error('تعذر قراءة مؤشرات الطلبات الحالية: '+d.indicators.error);
+  const {activeOrders,lateOrders}=d.indicators;
   return {...d,pendingStores,pendingDrivers,openSupport,activeOrders,lateOrders};
 }
 function actionCard(icon,title,count,description,page,systemTab=''){
   return `<button class="action-card ${count>0?'needs-action':''}" data-action-page="${page}" data-action-system-tab="${systemTab}"><span class="action-icon">${icon}</span><span><b>${title}</b><small>${description}</small></span><strong>${fmtNumber(count)}</strong><i>›</i></button>`;
 }
-function wireDashboardActionCards(){document.querySelectorAll('[data-action-page]').forEach(b=>b.addEventListener('click',()=>navigateAdminPage(b.dataset.actionPage,b.dataset.actionSystemTab||null)));}
+function wireDashboardActionCards(){document.querySelectorAll('[data-action-page]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.actionPage==='orders' && document.getElementById('ordersLateFilter')){document.getElementById('ordersLateFilter').checked=true;document.getElementById('ordersDateFilter').value='all';ordersView.group='all';document.getElementById('ordersStatusFilter').value='all';changeOrdersPeriod();document.getElementById('ordersStatusCards')?.scrollIntoView({block:'start'});return;}navigateAdminPage(b.dataset.actionPage,b.dataset.actionSystemTab||null);}));}
 function mobileAdminQuickActions(data){
   const securityUnread=(adminNotificationState.items||[]).filter(i=>isSecurityNotification(i)&&!i.read).length;
   return `<section class="mobile-admin-quick-actions" aria-label="إدارة سريعة للموبايل">
@@ -814,16 +880,17 @@ function wireMobileAdminQuickActions(){
   document.querySelectorAll('[data-mobile-admin-target]').forEach(b=>b.addEventListener('click',()=>navigateAdminPage('system',b.dataset.mobileAdminTarget)));
   document.querySelectorAll('[data-mobile-admin-page]').forEach(b=>b.addEventListener('click',()=>navigateAdminPage(b.dataset.mobileAdminPage)));
 }
-async function renderStageTwoDashboard() {
-  if(document.querySelector('.nav-item[data-page].active')?.dataset.page!=='dashboard')return;
-  const isCurrent=beginAdminPageRead('dashboard');
-  renderLoading();
-  const d=await loadPolishDashboardData();
+async function renderOrdersDailySummary() {
+  const host=document.getElementById('ordersDailySummary');
+  if(!host || document.querySelector('.nav-item[data-page].active')?.dataset.page!=='orders')return;
+  const generation=adminPageReadGeneration;
+  const isCurrent=()=>generation===adminPageReadGeneration && host===document.getElementById('ordersDailySummary');
+  host.innerHTML='<p class="panel-note">جارٍ تحميل ملخص اليوم…</p>';
+  let d;
+  try { d=await loadPolishDashboardData(); } catch(e) { if(isCurrent())host.innerHTML=`<p class="alert error">تعذر تحميل الملخص: ${escapeHtml(String(e))}</p><button id="retryDailySummary" class="secondary-btn compact">إعادة المحاولة</button>`; host.querySelector('#retryDailySummary')?.addEventListener('click',renderOrdersDailySummary); return; }
   if(!isCurrent())return;
-  const rows=d.recent.rows||[];
-  const recentHtml=rows.length?rows.slice(0,6).map(row=>{const no=pick(row,['order_number','number','id']);const customer=pick(row,['customer_name','customer_full_name','user_name','name'],'عميل');const store=pick(row,['store_name','restaurant_name','partner_name'],'—');const status=statusLabel(pick(row,['status','order_status'],'—'));const amount=numericPick(row,['total_amount','grand_total','total','amount','final_total','order_total']);return `<tr><td>${escapeHtml(String(no).slice(0,18))}</td><td>${escapeHtml(customer)}</td><td>${escapeHtml(store)}</td><td><span class="status-pill">${escapeHtml(status)}</span></td><td>${amount?fmtMoney(amount):'—'}</td><td>${fmtDate(d.dateField?row[d.dateField]:orderDateValue(row))}</td></tr>`;}).join(''):`<tr><td colspan="7" class="muted-cell">لا توجد طلبات ظاهرة حاليًا.</td></tr>`;
-  document.getElementById('content').innerHTML=`
-    <section class="dashboard-hero polish-hero"><div><span class="pill">إدارة هلا طلب</span><h2>ملخص اليوم</h2><p>المهم أولًا: شنو صار اليوم وشنو يحتاج تدخل منك الآن.</p></div><button id="refreshDashboard" class="secondary-btn">↻ تحديث</button></section>
+  host.innerHTML=`
+    <div class="panel-head"><div><h3>ملخص اليوم</h3><p class="panel-note">مؤشرات المنصة العامة، مستقلة عن فلاتر قائمة الطلبات.</p></div><button id="refreshDashboard" class="secondary-btn compact">تحديث الملخص</button></div>
     ${mobileAdminQuickActions(d)}
     <section class="metrics-grid polish-metrics">
       ${metricCard('طلبات اليوم',d.todayOrders.ok?fmtNumber(d.todayOrders.count):'—','طلبات مسجلة اليوم','🧾')}
@@ -839,9 +906,8 @@ async function renderStageTwoDashboard() {
         ${actionCard('⏱️','طلبات متأخرة',d.lateOrders,'طلبات نشطة مرّ عليها 45 دقيقة أو أكثر','orders')}
         ${actionCard('🎧','دعم يحتاج متابعة',d.openSupport,'محادثات دعم غير مغلقة','system','support')}
       </div>
-    </section>
-    <section class="dashboard-panels polish-panels"><article class="panel wide"><div class="panel-head"><div><span>آخر النشاط</span><h3>آخر الطلبات</h3></div><button class="link-btn" data-action-page="orders">عرض كل الطلبات</button></div><div class="table-wrap"><table class="data-table"><thead><tr><th>الطلب</th><th>العميل</th><th>المتجر</th><th>الحالة</th><th>الإجمالي</th><th>الوقت</th></tr></thead><tbody>${recentHtml}</tbody></table></div></article></section>`;
-  document.getElementById('refreshDashboard')?.addEventListener('click',async()=>{await loadAdminNotifications();renderStageTwoDashboard();});
+    </section>`;
+  document.getElementById('refreshDashboard')?.addEventListener('click',async()=>{await loadAdminNotifications();renderOrdersDailySummary();});
   wireDashboardActionCards(); wireMobileAdminQuickActions();
 }
 
@@ -933,37 +999,52 @@ function driverLabel(row) {
 function paymentMethodLabel(v) { const s=String(v||'').toLowerCase(); return ({cash:'نقدًا',card:'بطاقة',online:'دفع إلكتروني'})[s] || v || 'غير محدد'; }
 function paymentStatusLabel(v) { const s=String(v||'').toLowerCase(); return ({pending:'معلّق',paid:'مدفوع',failed:'فشل',refunded:'مسترجع'})[s] || v || 'غير محدد'; }
 
-// Read newest orders first. A failure in an older page must not hide recent orders.
-async function fetchOrdersForAdmin() {
-  const pageSize = 500;
-  const maxPages = 200;
-  const rows = [];
-  let warning = '';
-  for (let page = 0; page < maxPages; page++) {
-    try {
-      const { data, error } = await supabase.from('orders')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .range(page * pageSize, (page + 1) * pageSize - 1);
-      if (error) {
-        if (!rows.length) return { ok:false, rows:[], error:error.message };
-        warning = `تعذر تحميل بعض الطلبات الأقدم: ${error.message}`;
-        break;
-      }
-      const batch = data || [];
-      rows.push(...batch);
-      if (batch.length < pageSize) break;
-      if (page === maxPages - 1) warning = 'تم الوصول إلى حد تحميل السجل؛ قد توجد طلبات أقدم.';
-    } catch (e) {
-      if (!rows.length) return { ok:false, rows:[], error:String(e) };
-      warning = `تعذر تحميل بعض الطلبات الأقدم: ${String(e)}`;
-      break;
-    }
+// Note 6: orders are read in stable, bounded server pages, with no record ceiling.
+// created_at + id is a unique cursor (orders schema: both NOT NULL).
+// It also avoids large OFFSET scans and duplicate/shifted pages on new inserts.
+const ADMIN_ORDER_FETCH_SIZE = 500;
+async function* readOrderPages({table='orders',fields='*',bounds={},isCurrent=()=>true,driverOnly=false}={}) {
+  let cursor=null;
+  while(true){
+    if(!isCurrent())throw new Error('READ_SUPERSEDED');
+    let query=supabase.from(table).select(fields);
+    if(bounds.start)query=query.gte('created_at',bounds.start);
+    if(bounds.end)query=query.lt('created_at',bounds.end);
+    if(driverOnly)query=query.not('driver_id','is',null);
+    if(cursor)query=query.or(`created_at.lt.${cursor.created_at},and(created_at.eq.${cursor.created_at},id.lt.${cursor.id})`);
+    const {data,error}=await query.order('created_at',{ascending:false}).order('id',{ascending:false}).limit(ADMIN_ORDER_FETCH_SIZE);
+    if(!isCurrent())throw new Error('READ_SUPERSEDED');
+    if(error)throw new Error(error.message||'ORDER_READ_FAILED');
+    const batch=data||[];
+    if(!batch.length)return;
+    const last=batch[batch.length-1];
+    // Validate values before using them in a PostgREST filter. Preserve fractional seconds.
+    const next={created_at:String(last.created_at||''),id:String(last.id||'')};
+    if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})$/.test(next.created_at)||!Number.isFinite(Date.parse(next.created_at))||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(next.id))throw new Error('INVALID_ORDER_CURSOR');
+    if(cursor&&cursor.id===next.id&&cursor.created_at===next.created_at)throw new Error('ORDER_CURSOR_NOT_ADVANCING');
+    yield batch;
+    cursor=next;
+    // Continue until an empty page, even if a server Max Rows setting is lower than 500.
   }
-  const dateField = detectDateField(rows);
-  const statusField = rows.some(r => Object.prototype.hasOwnProperty.call(r,'status')) ? 'status' :
-    (rows.some(r => Object.prototype.hasOwnProperty.call(r,'order_status')) ? 'order_status' : 'status');
-  return { ok:true, rows, dateField, statusField, warning };
+}
+async function fetchOrdersForAdmin(bounds={},isCurrent=()=>true) {
+  const rows=[];let warning='';
+  try{
+    for await(const batch of readOrderPages({bounds,isCurrent})) rows.push(...batch);
+  }catch(e){
+    if(!isCurrent()||e.message==='READ_SUPERSEDED')return {ok:false,rows:[],error:'READ_SUPERSEDED'};
+    if(!rows.length)return {ok:false,rows:[],error:e.message||String(e)};
+    warning=`تعذر تحميل بعض الطلبات الأقدم: ${e.message||String(e)}`;
+  }
+  const dateField=detectDateField(rows);
+  const statusField=rows.some(r=>Object.prototype.hasOwnProperty.call(r,'status'))?'status':(rows.some(r=>Object.prototype.hasOwnProperty.call(r,'order_status'))?'order_status':'status');
+  return {ok:true,rows,dateField,statusField,warning};
+}
+// Strict reads for statistics: never silently accept a partial data set.
+async function readAllLiveOrders(options={}){
+  const rows=[];
+  try{for await(const batch of readOrderPages(options))rows.push(...batch);return {ok:true,rows};}
+  catch(e){return {ok:false,rows:[],error:e.message||String(e)};}
 }
 
 function renderOrdersRows(rows) {
@@ -976,14 +1057,14 @@ function renderOrdersRows(rows) {
     const store = storeLabel(row);
     const driver = isPickupOrder(row) ? 'سفري – لا يوجد سائق' : driverLabel(row);
     return `<tr data-order-id="${escapeHtml(String(row.id))}">
-      <td><button class="link-btn order-open" data-id="${escapeHtml(row.id)}">${escapeHtml(String(no).slice(0,24))}</button>${isPickupOrder(row)?` <span class="tag">سفري</span>`:''}</td>
-      <td>${escapeHtml(String(customer))}</td>
-      <td><strong class="primary-entity">${escapeHtml(String(store))}</strong></td>
-      <td>${escapeHtml(String(driver))}</td>
-      <td><span class="status-pill">${escapeHtml(status)}</span></td>
-      <td>${amount ? fmtMoney(amount) : '—'}</td>
-      <td>${fmtDate(orderDateValue(row))}</td>
-      <td><button class="secondary-btn compact order-open" data-id="${escapeHtml(row.id)}">التفاصيل</button></td>
+      <td data-mobile-label="الطلب"><button class="link-btn order-open" data-id="${escapeHtml(row.id)}">${escapeHtml(String(no).slice(0,24))}</button>${isPickupOrder(row)?` <span class="tag">سفري</span>`:''}</td>
+      <td data-mobile-label="العميل">${escapeHtml(String(customer))}</td>
+      <td data-mobile-label="المتجر"><strong class="primary-entity">${escapeHtml(String(store))}</strong></td>
+      <td data-mobile-label="السائق">${escapeHtml(String(driver))}</td>
+      <td data-mobile-label="الحالة"><span class="status-pill">${escapeHtml(status)}</span></td>
+      <td data-mobile-label="الإجمالي">${amount ? fmtMoney(amount) : '—'}</td>
+      <td data-mobile-label="الوقت">${fmtDate(orderDateValue(row))}</td>
+      <td data-mobile-label=""><button class="secondary-btn compact order-open" data-id="${escapeHtml(row.id)}">التفاصيل</button></td>
     </tr>`;
   }).join('');
 }
@@ -1001,30 +1082,117 @@ function orderAdminOriginZone(row) {
   const normalized=reportCanonicalZoneName(name||'');
   return normalized==='بخديدا'||normalized==='برطلة' ? normalized : 'غير محددة';
 }
-function applyOrdersFilters() {
-  const q = (document.getElementById('ordersSearch')?.value || '').trim().toLowerCase();
-  const status = document.getElementById('ordersStatusFilter')?.value || 'all';
-  const storeId = document.getElementById('ordersStoreFilter')?.value || 'all';
-  const date = document.getElementById('ordersDateFilter')?.value || 'all';
-  const zoneFilter = document.getElementById('ordersZoneFilter')?.value || 'all';
-  const now = new Date();
-  let rows = [...ordersPageState.rows];
-  if (q) rows = rows.filter(r => orderSearchText(r).includes(q));
-  if (status !== 'all') rows = rows.filter(r => orderStatusKey(r) === status);
-  if (storeId !== 'all') rows = rows.filter(r => String(r.store_id || '') === String(storeId));
-  if (zoneFilter !== 'all') rows = rows.filter(r => orderAdminOriginZone(r) === zoneFilter);
-  if (date !== 'all') rows = rows.filter(r => {
-    const d = new Date(orderDateValue(r)); if (Number.isNaN(d.getTime())) return false;
-    if (date === 'today') return d.toDateString() === now.toDateString();
-    if (date === '7d') return (now - d) <= 7*86400000;
-    if (date === '30d') return (now - d) <= 30*86400000;
+const ORDER_VIEW_GROUPS=[['pending','الجديدة'],['preparing','قيد التحضير'],['delivery','قيد التوصيل'],['delivered','المكتملة'],['cancelled','الملغاة'],['all','جميع الطلبات']];
+let ordersView={group:'all',loading:false,periodKey:'',warning:'',generation:0,request:0};
+const ADMIN_VISIBLE_PAGE_SIZE=50;
+function renderAdminListPager(id,total,page,onPage){
+  const host=document.getElementById(id);if(!host)return 0;
+  const pages=Math.max(1,Math.ceil(total/ADMIN_VISIBLE_PAGE_SIZE));
+  const current=Math.min(Math.max(0,page||0),pages-1);
+  host.hidden=total<=ADMIN_VISIBLE_PAGE_SIZE;
+  host.innerHTML=`<button type="button" class="secondary-btn compact" data-list-step="-1" ${current===0?'disabled':''}>السابق</button><span aria-live="polite">${fmtNumber(current*ADMIN_VISIBLE_PAGE_SIZE+1)}–${fmtNumber(Math.min(total,(current+1)*ADMIN_VISIBLE_PAGE_SIZE))} من ${fmtNumber(total)}</span><button type="button" class="secondary-btn compact" data-list-step="1" ${current>=pages-1?'disabled':''}>التالي</button>`;
+  host.querySelectorAll('[data-list-step]').forEach(b=>b.addEventListener('click',()=>onPage(current+Number(b.dataset.listStep))));
+  return current;
+}
+let ordersAutoTimer=null;
+function stopOrdersAutoRefresh(){if(ordersAutoTimer){clearInterval(ordersAutoTimer);ordersAutoTimer=null;}}
+function orderViewGroup(row){
+  const key=orderStatusKey(row);
+  if(key==='pending')return 'pending';
+  if(['accepted','preparing','ready','assigned'].includes(key))return 'preparing';
+  if(['picked_up','out_for_delivery','on_the_way','in_delivery','delivering'].includes(key))return 'delivery';
+  if(key==='delivered')return 'delivered';
+  if(['cancelled','rejected'].includes(key))return 'cancelled';
+  return 'other';
+}
+function orderBaghdadDay(now=new Date()){
+  const parts=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Baghdad',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now).map(p=>[p.type,p.value]));
+  return `${parts.year}-${parts.month}-${parts.day}`;
+}
+function orderDayShift(day,days){const d=new Date(`${day}T00:00:00Z`);d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10);}
+function orderDayIso(day){return new Date(`${day}T00:00:00+03:00`).toISOString();}
+function ordersPeriodBounds(period,from='',to='',now=new Date()){
+  const today=orderBaghdadDay(now);
+  if(period==='all')return {};
+  if(period==='custom'){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^\d{4}-\d{2}-\d{2}$/.test(to)||from>to)return null;
+    return {start:orderDayIso(from),end:orderDayIso(orderDayShift(to,1))};
+  }
+  const days=period==='yesterday'?1:period==='7d'?6:period==='30d'?29:period==='45d'?44:0;
+  return {start:orderDayIso(orderDayShift(today,-days)),end:orderDayIso(period==='yesterday'?today:orderDayShift(today,1))};
+}
+function ordersCurrentBounds(){return ordersPeriodBounds(document.getElementById('ordersDateFilter')?.value||'today',document.getElementById('ordersFrom')?.value,document.getElementById('ordersTo')?.value);}
+function ordersBaseRows(){
+  const q=(document.getElementById('ordersSearch')?.value||'').trim().toLowerCase();
+  const storeId=document.getElementById('ordersStoreFilter')?.value||'all';
+  const zoneFilter=document.getElementById('ordersZoneFilter')?.value||'all';
+  const late=document.getElementById('ordersLateFilter')?.checked;
+  return ordersPageState.rows.filter(r=>{
+    if(q && ![orderSearchText(r),customerLabel(r),customerPhone(r),storeLabel(r),driverLabel(r)].some(v=>String(v||'').toLowerCase().includes(q)))return false;
+    if(storeId!=='all' && String(r.store_id||'')!==storeId)return false;
+    if(zoneFilter!=='all' && orderAdminOriginZone(r)!==zoneFilter)return false;
+    if(late && (['delivered','cancelled'].includes(orderViewGroup(r))||rowAgeMinutes(orderDateValue(r))<45))return false;
     return true;
   });
-  ordersPageState.filtered = rows;
-  const body = document.getElementById('ordersTableBody');
-  if (body) body.innerHTML = renderOrdersRows(rows);
-  const count = document.getElementById('ordersResultCount'); if (count) count.textContent = `${fmtNumber(rows.length)} طلب`;
+}
+function applyOrdersFilters(){
+  const status=document.getElementById('ordersStatusFilter')?.value||'all';
+  const base=ordersBaseRows();
+  const counts=Object.fromEntries(ORDER_VIEW_GROUPS.map(([id])=>[id,0]));
+  counts.all=base.length;
+  base.forEach(r=>{const g=orderViewGroup(r);if(g in counts && g!=='all')counts[g]++;});
+  document.querySelectorAll('[data-order-group]').forEach(b=>{
+    const active=b.dataset.orderGroup===ordersView.group;
+    b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));
+    b.querySelector('strong').textContent=ordersView.loading||ordersView.failed?'—':`${ordersView.warning?'≥ ':''}${fmtNumber(counts[b.dataset.orderGroup])}`;
+  });
+  const rows=base.filter(r=>(ordersView.group==='all'||orderViewGroup(r)===ordersView.group)&&(status==='all'||orderStatusKey(r)===status));
+  ordersPageState.filtered=rows;
+  ordersView.page=renderAdminListPager('ordersListPager',ordersView.loading?0:rows.length,ordersView.page,page=>{ordersView.page=page;applyOrdersFilters();});
+  const visible=rows.slice(ordersView.page*ADMIN_VISIBLE_PAGE_SIZE,(ordersView.page+1)*ADMIN_VISIBLE_PAGE_SIZE);
+  const body=document.getElementById('ordersTableBody');
+  if(body)body.innerHTML=ordersView.loading?'<tr><td colspan="8" class="muted-cell">جارٍ تحميل الفترة المحددة…</td></tr>':ordersView.failed&&!rows.length?'<tr><td colspan="8" class="muted-cell">تعذر عرض نتائج الفترة. تحقق من الرسالة أعلاه.</td></tr>':renderOrdersRows(visible);
+  const count=document.getElementById('ordersResultCount');if(count)count.textContent=ordersView.loading?'جارٍ التحميل':ordersView.failed?'تعذر التحديث':`${fmtNumber(rows.length)} طلب${ordersView.warning?' محمّل':''}`;
   wireOrderRowButtons();
+}
+function updateOrdersStatusOptions(){
+  const select=document.getElementById('ordersStatusFilter');if(!select)return;
+  const current=select.value;
+  const statuses=[...new Set(ordersPageState.rows.map(orderStatusKey).filter(Boolean))];
+  const known=new Set(ORDER_STATUS_OPTIONS.map(([v])=>v));
+  select.innerHTML='<option value="all">كل الحالات</option>'+ORDER_STATUS_OPTIONS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')+statuses.filter(v=>!known.has(v)).map(v=>`<option value="${escapeHtml(v)}">${escapeHtml(statusLabel(v))}</option>`).join('');
+  select.value=[...select.options].some(o=>o.value===current)?current:'all';
+}
+function setOrdersReadMessage(text='',error=false){const node=document.getElementById('ordersReadMessage');if(node){node.textContent=text;node.hidden=!text;node.classList.toggle('error',error);}}
+async function changeOrdersPeriod({automatic=false}={}){
+  const host=document.getElementById('ordersStatusCards');if(!host)return;
+  const generation=adminPageReadGeneration;
+  const custom=document.getElementById('ordersDateFilter').value==='custom';
+  document.getElementById('ordersCustomDates').hidden=!custom;
+  const bounds=ordersCurrentBounds();
+  if(!bounds){++ordersView.request;ordersView.refreshing=false;ordersView.loading=false;ordersView.warning='';ordersView.failed=true;ordersPageState.rows=[];applyOrdersFilters();setOrdersReadMessage('حدد تاريخ بداية ونهاية صحيحين.',true);return;}
+  if(automatic && (ordersView.loading || document.getElementById('orderModal') || document.hidden))return;
+  const key=JSON.stringify(bounds),request=++ordersView.request;
+  const isCurrent=()=>generation===adminPageReadGeneration && host===document.getElementById('ordersStatusCards') && request===ordersView.request;
+  const keepRows=automatic && key===ordersView.periodKey;
+  if(!keepRows){ordersView.page=0;ordersView.loading=true;ordersView.warning='';ordersView.failed=false;ordersPageState.rows=[];applyOrdersFilters();setOrdersReadMessage();}
+  // Only one periodic read at a time; foreground filter changes can supersede it.
+  ordersView.refreshing=true;
+  const r=await fetchOrdersForAdmin(bounds,isCurrent);
+  if(!isCurrent())return;
+  ordersView.refreshing=false;ordersView.loading=false;
+  if(!r.ok){ordersView.failed=true;if(!keepRows)ordersPageState.rows=[];ordersView.warning=r.error||'تعذر قراءة الطلبات';setOrdersReadMessage(`تعذر تحديث الطلبات: ${ordersView.warning}${keepRows?' — البيانات المعروضة من آخر تحديث ناجح.':''}`,true);applyOrdersFilters();return;}
+  ordersView.periodKey=key;ordersView.failed=false;ordersView.warning=r.warning||'';
+  ordersPageState.rows=r.rows;ordersPageState.dateField=r.dateField;ordersPageState.statusField=r.statusField;
+  setOrdersReadMessage(r.warning||'');updateOrdersStatusOptions();applyOrdersFilters();
+  const time=document.getElementById('ordersLastUpdated');if(time)time.textContent=`آخر تحديث: ${new Date().toLocaleTimeString('ar-IQ',{timeZone:'Asia/Baghdad',hour:'2-digit',minute:'2-digit',second:'2-digit'})}`;
+  if(pendingAdminNavigationTarget?.page==='orders' && pendingAdminNavigationTarget.id){
+    const targetId=String(pendingAdminNavigationTarget.id);pendingAdminNavigationTarget=null;
+    let target=r.rows.find(x=>String(x.id)===targetId);
+    if(!target){try{const {data,error}=await supabase.from('orders').select('*').eq('id',targetId).maybeSingle();if(!error)target=data;}catch(_){}}
+    if(isCurrent() && target && !document.getElementById('orderModal'))openOrderDetails(target);
+    else if(isCurrent())setOrdersReadMessage('الطلب المطلوب غير متاح ضمن السجلات الحالية.',true);
+  }
 }
 
 function wireOrderRowButtons() {
@@ -1036,6 +1204,8 @@ function wireOrderRowButtons() {
 
 function detailItem(label,value,rawHtml=false) { return `<div class="detail-item"><span>${label}</span><b>${rawHtml?String(value ?? '—'):escapeHtml(String(value ?? '—'))}</b></div>`; }
 function openOrderDetails(row) {
+  if(document.getElementById('orderModal'))return;
+  if(ordersView.refreshing && !ordersView.loading){++ordersView.request;ordersView.refreshing=false;}
   ordersPageState.selected = row;
   const amount = numericPick(row,['total_amount','grand_total','total','amount','final_total','order_total','total_price']);
   const subtotal = numericPick(row,['subtotal','sub_total']);
@@ -1080,65 +1250,71 @@ function openOrderDetails(row) {
 
 async function updateOrderStatus(row) {
   const select = document.getElementById('orderStatusSelect'); const btn=document.getElementById('saveOrderStatus'); const box=document.getElementById('orderStatusMessage');
+  const generation=adminPageReadGeneration;
   const next = select.value; btn.disabled=true; btn.textContent='جارٍ الحفظ...'; box.innerHTML='';
   const field = ordersPageState.statusField || 'status';
   const { data, error } = await supabase.from('orders').update({ [field]: next }).eq('id', row.id).select().maybeSingle();
   btn.disabled=false; btn.textContent='حفظ الحالة';
   if (error) { box.innerHTML=`<div class="alert error">تعذر تحديث الحالة: ${escapeHtml(error.message)}. إذا لم تُشغّل SQL الخاص بـ Stage 3 فشغّله مرة واحدة.</div>`; return; }
   box.innerHTML='<div class="alert success">تم تحديث حالة الطلب بنجاح.</div>';
+  if(generation!==adminPageReadGeneration)return;
   const idx=ordersPageState.rows.findIndex(r=>String(r.id)===String(row.id)); if(idx>=0) ordersPageState.rows[idx]=data || {...row,[field]:next};
   ordersPageState.selected=data || {...row,[field]:next};
   applyOrdersFilters();
 }
 
-async function renderOrdersPage() {
+async function renderOrdersPage(){
+  if(document.querySelector('.nav-item[data-page].active')?.dataset.page!=='orders')return;
+  const isCurrent=beginAdminPageRead('orders');stopOrdersAutoRefresh();
   const content=document.getElementById('content');
-  content.innerHTML=`<section class="loading-panel"><div class="spinner"></div><h2>جارٍ تحميل الطلبات...</h2><p>يتم تجهيز آخر بيانات الطلبات.</p></section>`;
-  const r=await fetchOrdersForAdmin();
-  if(!r.ok){ content.innerHTML=`<section class="empty-state"><div class="empty-icon">🧾</div><span class="pill">إدارة هلا طلب</span><h2>تعذر قراءة الطلبات</h2><p>${escapeHtml(r.error||'خطأ غير معروف')}</p><p>شغّل ملف <b>admin_stage3_rls.sql</b> في Supabase ثم أعد المحاولة.</p></section>`; return; }
-  // Read-only diagnostic: compare the newest row and count visible to this admin session.
-  let diagnostic = '';
-  try {
-    const [latest, total] = await Promise.all([
-      supabase.from('orders').select('id,order_number,created_at,status').order('created_at', { ascending:false }).limit(1),
-      supabase.from('orders').select('id', { count:'exact', head:true })
-    ]);
-    const newest = latest.data?.[0];
-    const newestText = newest ? `${newest.order_number ?? newest.id} — ${newest.created_at}` : 'لا توجد سجلات مرئية';
-    diagnostic = `<section class="panel" style="padding:12px;margin:12px 0;border:1px solid #f59e0b"><b>تشخيص قراءة الطلبات (للمسؤول فقط)</b><br>عدد الطلبات المرئية لجلسة الإدارة: ${total.error ? escapeHtml(total.error.message) : escapeHtml(String(total.count ?? 'غير معروف'))}<br>أحدث طلب مرئي من Supabase: ${latest.error ? escapeHtml(latest.error.message) : escapeHtml(newestText)}<br>الطلبات المحمّلة بالقائمة: ${r.rows.length}<br><small>قراءة فقط — لا يغيّر الطلبات أو الصلاحيات.</small></section>`;
-  } catch(e) { diagnostic = `<section class="panel" style="padding:12px">خطأ التشخيص: ${escapeHtml(String(e))}</section>`; }
-  const [lookups, zonesResult] = await Promise.all([loadOrderLookups(), fetchLookupTable('hala_zones', 'id,name')]);
-  const zones=new Map((zonesResult.ok?zonesResult.rows:[]).map(z=>[String(z.id),z]));
-  ordersPageState={rows:r.rows,filtered:r.rows,selected:null,dateField:r.dateField,statusField:r.statusField,lookups,zones};
-  const statuses=[...new Set(r.rows.map(orderStatusKey).filter(Boolean))];
-  const storeOptions=[...lookups.stores.values()].sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ar')).map(s=>`<option value="${escapeHtml(String(s.id))}">${escapeHtml(s.name||'متجر')}</option>`).join('');
-  content.innerHTML=`
-    <section class="dashboard-hero"><div><span class="pill">إدارة يومية</span><h2>الطلبات</h2><p>كل طلبات هلا طلب في مكان واحد. استخدم الفلاتر للوصول بسرعة إلى طلبات متجر أو حالة أو فترة محددة.</p></div><button id="refreshOrders" class="secondary-btn">↻ تحديث الطلبات</button></section>
+  ordersView={group:'all',loading:true,periodKey:'',warning:'',request:0,refreshing:false};
+  ordersPageState={rows:[],filtered:[],selected:null,dateField:null,statusField:'status',lookups:{stores:new Map(),profiles:new Map()},zones:new Map()};
+  const today=orderBaghdadDay();
+  content.innerHTML=`<section class="orders-unified-head"><div><span class="pill">هلا طلب · الإدارة</span><h2>إدارة الطلبات والمتابعة</h2><p>تابع حالات الطلبات واختر الفترة أو المتجر المطلوب. تعرض هذه القائمة تفاصيل الطلبات المتاحة؛ الأرقام التاريخية المحفوظة تظهر في التقارير.</p></div><button id="refreshOrders" class="secondary-btn compact" type="button">↻ تحديث الطلبات</button></section>
     <section class="orders-toolbar polish-toolbar">
-      <label class="search-box">🔎<input id="ordersSearch" type="search" placeholder="ابحث برقم الطلب، اسم العميل أو السائق..." /></label>
       <label class="compact-filter"><span>منطقة المتجر</span><select id="ordersZoneFilter"><option value="all">كل المناطق</option><option value="بخديدا">بخديدا</option><option value="برطلة">برطلة</option><option value="غير محددة">غير محددة</option></select></label>
-      <label class="compact-filter"><span>المتجر</span><select id="ordersStoreFilter"><option value="all">كل المتاجر</option>${storeOptions}</select></label>
-      <label class="compact-filter"><span>الحالة</span><select id="ordersStatusFilter"><option value="all">كل الحالات</option>${ORDER_STATUS_OPTIONS.filter(([v])=>statuses.includes(v)).map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></label>
-      <label class="compact-filter"><span>الفترة</span><select id="ordersDateFilter"><option value="all">كل التواريخ</option><option value="today">اليوم</option><option value="7d">آخر 7 أيام</option><option value="30d">آخر 30 يومًا</option></select></label>
-      <span id="ordersResultCount" class="tag">${fmtNumber(r.rows.length)} طلب</span>
+      <label class="compact-filter"><span>الفترة</span><select id="ordersDateFilter"><option value="today">اليوم</option><option value="yesterday">الأمس</option><option value="7d">آخر 7 أيام</option><option value="30d">آخر 30 يومًا</option><option value="45d">آخر 45 يومًا</option><option value="custom">فترة محددة</option><option value="all">كل التفاصيل المتاحة</option></select></label>
+      <label class="compact-filter"><span>المتجر</span><select id="ordersStoreFilter"><option value="all">كل المتاجر</option></select></label>
+      <div id="ordersCustomDates" class="orders-custom-dates" hidden><label>من<input id="ordersFrom" type="date" value="${today}"></label><label>إلى<input id="ordersTo" type="date" value="${today}"></label></div>
     </section>
-    ${diagnostic}
-    ${r.warning ? `<div role="alert" class="panel" style="padding:12px;color:#9a5100">${escapeHtml(r.warning)}</div>` : ''}
-    <article class="panel orders-panel"><div class="table-wrap"><table class="data-table orders-table"><thead><tr><th>الطلب</th><th>العميل</th><th>المتجر</th><th>السائق</th><th>الحالة</th><th>الإجمالي</th><th>الوقت</th><th></th></tr></thead><tbody id="ordersTableBody">${renderOrdersRows(r.rows)}</tbody></table></div></article>`;
-  ['ordersSearch','ordersZoneFilter','ordersStoreFilter','ordersStatusFilter','ordersDateFilter'].forEach(id=>document.getElementById(id)?.addEventListener(id==='ordersSearch'?'input':'change',applyOrdersFilters));
-  document.getElementById('refreshOrders')?.addEventListener('click',renderOrdersPage);
-  wireOrderRowButtons();
-  if(pendingAdminNavigationTarget?.page==='orders' && pendingAdminNavigationTarget.id){
-    const targetId=String(pendingAdminNavigationTarget.id);
-    pendingAdminNavigationTarget=null;
-    const target=ordersPageState.rows.find(x=>String(x.id)===targetId);
-    if(target){
-      const rowEl=document.querySelector(`[data-order-id="${CSS.escape(targetId)}"]`);
-      rowEl?.classList.add('targeted-order-row');
-      rowEl?.scrollIntoView({behavior:'smooth',block:'center'});
-      setTimeout(()=>openOrderDetails(target),250);
-    }
-  }
+    <section id="ordersStatusCards" class="orders-status-cards" aria-label="حالات الطلبات">${ORDER_VIEW_GROUPS.map(([id,label])=>`<button type="button" data-order-group="${id}" class="order-group-card ${id==='all'?'active':''}" aria-pressed="${id==='all'}"><span>${label}</span><strong>—</strong></button>`).join('')}</section>
+    <section class="orders-toolbar polish-toolbar orders-search-toolbar">
+      <label class="search-box"><input id="ordersSearch" type="search" placeholder="بحث برقم الطلب، العميل، المتجر أو السائق" /></label>
+      <label class="compact-filter"><span>الحالة التفصيلية</span><select id="ordersStatusFilter"><option value="all">كل الحالات</option></select></label>
+      <label class="orders-late-toggle"><input id="ordersLateFilter" type="checkbox"> المتأخرة فقط</label>
+      <span id="ordersResultCount" class="tag">جارٍ التحميل</span>
+    </section>
+    <details id="ordersSummaryDetails" class="panel orders-summary-details"><summary>ملخص اليوم والمهام الإدارية</summary><div id="ordersDailySummary"></div></details>
+    <div id="ordersReadMessage" class="orders-read-message" role="status" hidden></div><div id="ordersLookupMessage" class="orders-read-message" hidden></div>
+    <article class="panel orders-panel"><div class="table-wrap"><table class="data-table orders-table"><thead><tr><th>الطلب</th><th>العميل</th><th>المتجر</th><th>السائق</th><th>الحالة</th><th>الإجمالي</th><th>الوقت</th><th></th></tr></thead><tbody id="ordersTableBody"></tbody></table></div><div class="admin-list-pager" id="ordersListPager" hidden></div><p id="ordersLastUpdated" class="orders-last-updated"></p><p class="orders-last-updated">تتحدث الفترات المحددة تلقائيًا كل 20 ثانية أثناء فتح الصفحة. كل التواريخ: تحديث يدوي.</p></article>
+    <details id="ordersDiagnosticDetails" class="panel orders-summary-details"><summary>تشخيص قراءة الطلبات (متقدم)</summary><div id="ordersDiagnosticBody"></div></details>`;
+  document.querySelectorAll('[data-order-group]').forEach(b=>b.addEventListener('click',()=>{ordersView.page=0;ordersView.group=b.dataset.orderGroup;document.getElementById('ordersStatusFilter').value='all';applyOrdersFilters();}));
+  ['ordersSearch','ordersZoneFilter','ordersStoreFilter','ordersLateFilter'].forEach(id=>document.getElementById(id).addEventListener(id==='ordersSearch'?'input':'change',()=>{ordersView.page=0;applyOrdersFilters();}));
+  document.getElementById('ordersStatusFilter').addEventListener('change',()=>{ordersView.page=0;ordersView.group='all';applyOrdersFilters();});
+  ['ordersDateFilter','ordersFrom','ordersTo'].forEach(id=>document.getElementById(id).addEventListener('change',()=>changeOrdersPeriod()));
+  document.getElementById('refreshOrders').addEventListener('click',()=>changeOrdersPeriod());
+  document.getElementById('ordersSummaryDetails').addEventListener('toggle',e=>{if(e.currentTarget.open)renderOrdersDailySummary();});
+  document.getElementById('ordersDiagnosticDetails').addEventListener('toggle',async e=>{
+    if(!e.currentTarget.open)return;
+    const host=document.getElementById('ordersDiagnosticBody');host.textContent='جارٍ التشخيص…';
+    try{const [latest,total]=await Promise.all([supabase.from('orders').select('id,order_number,created_at,status').order('created_at',{ascending:false}).limit(1),supabase.from('orders').select('id',{count:'exact',head:true})]);
+      if(!isCurrent())return;
+      const newest=latest.data?.[0];host.innerHTML=`<p>عدد الطلبات المرئية لجلسة الإدارة: ${escapeHtml(total.error?.message||String(total.count??'غير معروف'))}</p><p>أحدث طلب: ${escapeHtml(latest.error?.message||(newest?`${newest.order_number??newest.id} — ${newest.created_at}`:'لا توجد سجلات مرئية'))}</p><p>المحمّلة للفترة: ${fmtNumber(ordersPageState.rows.length)}</p><small>قراءة فقط.</small>`;
+    }catch(e){if(isCurrent())host.textContent=String(e);}
+  });
+  applyOrdersFilters();
+  // Render orders independently; lookups enhance labels and filters when available.
+  const lookupPromise=Promise.all([loadOrderLookups(),fetchLookupTable('hala_zones','id,name')]);
+  const readPromise=changeOrdersPeriod();
+  const [lookups,zonesResult]=await lookupPromise;
+  if(!isCurrent())return;
+  ordersPageState.lookups=lookups;ordersPageState.zones=new Map((zonesResult.ok?zonesResult.rows:[]).map(z=>[String(z.id),z]));
+  const storeSelect=document.getElementById('ordersStoreFilter'),selected=storeSelect.value;
+  storeSelect.innerHTML='<option value="all">كل المتاجر</option>'+[...lookups.stores.values()].sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ar')).map(s=>`<option value="${escapeHtml(String(s.id))}">${escapeHtml(s.name||'متجر')}</option>`).join('');
+  if([...storeSelect.options].some(o=>o.value===selected))storeSelect.value=selected;
+  if(!lookups.storeLookupOk||!lookups.profileLookupOk||!zonesResult.ok){const msg=document.getElementById('ordersLookupMessage');msg.hidden=false;msg.textContent='تعذر تحميل بعض أسماء المتاجر أو الحسابات أو المناطق؛ تفاصيل الطلبات تبقى متاحة.';}
+  applyOrdersFilters();await readPromise;if(!isCurrent())return;
+  ordersAutoTimer=setInterval(()=>{if(!isCurrent()){stopOrdersAutoRefresh();return;}if(!ordersView.refreshing && document.getElementById('ordersDateFilter')?.value!=='all')changeOrdersPeriod({automatic:true});},20000);
 }
 
 
@@ -1681,6 +1857,7 @@ const DRIVER_REVIEW_OPTIONS=[['pending','قيد المراجعة'],['approved','
 let driversPageState={rows:[],filtered:[],reviews:new Map(),profiles:new Map(),controls:new Map(),documents:[],orders:[],assignments:new Map(),stores:new Map()};
 
 async function fetchAdminRows(table, orderField='created_at') {
+  if(table==='orders')return readAllLiveOrders();
   try {
     let r=await supabase.from(table).select('*').order(orderField,{ascending:false});
     if(r.error && /column|does not exist/i.test(r.error.message||'')) r=await supabase.from(table).select('*');
@@ -1856,8 +2033,8 @@ function userDisplayPhone(row) { return row.profile_phone || row.metadata_phone 
 function userSearchText(row) {
   return Object.values(row||{}).filter(v=>['string','number','boolean'].includes(typeof v)).join(' ').toLowerCase();
 }
-async function loadUsersAdminData() {
-  return safeAdminUsers();
+async function loadUsersAdminData(options) {
+  return safeAdminUsers(options);
 }
 function renderUserRows(rows) {
   if (!rows.length) return `<tr><td colspan="6" class="muted-cell">لا توجد حسابات مطابقة للبحث أو الفلتر.</td></tr>`;
@@ -1870,11 +2047,14 @@ function renderUserRows(rows) {
     <td><button class="secondary-btn compact user-details-btn" data-user-id="${escapeHtml(row.user_id)}">التفاصيل والصلاحيات</button></td>
   </tr>`).join('');
 }
-function applyUsersFilters() {
+function applyUsersFilters({resetPage=true}={}) {
+  if(resetPage)usersPageState.page=0;
   const q=(document.getElementById('usersSearch')?.value||'').trim().toLowerCase();
   const access=document.getElementById('usersAccessFilter')?.value||'all';
   usersPageState.filtered=usersPageState.rows.filter(r=>(!q||userSearchText(r).includes(q))&&(access==='all'||r.access_status===access));
-  const body=document.getElementById('usersTableBody');if(body)body.innerHTML=renderUserRows(usersPageState.filtered);
+  usersPageState.page=renderAdminListPager('usersListPager',usersPageState.filtered.length,usersPageState.page,page=>{usersPageState.page=page;applyUsersFilters({resetPage:false});});
+  const start=usersPageState.page*ADMIN_VISIBLE_PAGE_SIZE;
+  const body=document.getElementById('usersTableBody');if(body)body.innerHTML=renderUserRows(usersPageState.filtered.slice(start,start+ADMIN_VISIBLE_PAGE_SIZE));
   const c=document.getElementById('usersResultCount');if(c)c.textContent=`${fmtNumber(usersPageState.filtered.length)} عميل`;
   wireUserRowButtons();
 }
@@ -1935,7 +2115,7 @@ async function renderUsersPage() {
   if(document.querySelector('.nav-item[data-page].active')?.dataset.page!=='users')return;
   const isCurrent=beginAdminPageRead('users');
   const content=document.getElementById('content');content.innerHTML=`<section class="loading-panel"><div class="spinner"></div><h2>جارٍ تحميل المستخدمين...</h2><p>يتم تجهيز الحسابات والصلاحيات.</p></section>`;
-  const [{data:{user}},r]=await Promise.all([supabase.auth.getUser(),loadUsersAdminData()]);
+  const [{data:{user}},r]=await Promise.all([supabase.auth.getUser(),loadUsersAdminData({deferFallback:true})]);
   if(!isCurrent())return;
   if(!r.ok){content.innerHTML=`<section class="empty-state"><div class="empty-icon">👥</div><span class="pill">إدارة هلا طلب</span><h2>تعذر قراءة المستخدمين</h2><p>${escapeHtml(r.error||'خطأ غير معروف')}</p><p>تحقق من جلسة الإدارة وصلاحية استدعاء دوال المستخدمين؛ لا تغيّر سياسات RLS قبل معرفة الخطأ.</p></section>`;return;}
   // Stage 13: never present a partial admin_list_users result as a complete customer count.
@@ -1947,16 +2127,29 @@ async function renderUsersPage() {
     content.innerHTML=`<section class="empty-state"><div class="empty-icon">⚠️</div><h2>العملاء موجودون لكن لم يظهروا</h2><p>نتائج دالة المستخدمين: ${fmtNumber(r.base_count)}، الهوية: ${fmtNumber(r.identity_count)}، حسابات العملاء: ${fmtNumber(r.registered_count)}.</p><p>يجب فحص توافق دالة admin_list_users مع حساب الإدارة الحالي. لم تُحذف أي حسابات.</p><button class="secondary-btn" id="retryUsers">↻ إعادة المحاولة</button></section>`;
     document.getElementById('retryUsers')?.addEventListener('click',renderUsersPage);return;
   }
-  usersPageState.currentUserId=user?.id||null;usersPageState.rows=r.rows;usersPageState.filtered=r.rows;
+  usersPageState.currentUserId=user?.id||null;usersPageState.rows=r.rows;usersPageState.filtered=r.rows;usersPageState.page=0;
   const suspendedCount=r.rows.filter(x=>x.access_status==='suspended').length;
   const activeCount=r.rows.length-suspendedCount;
   content.innerHTML=`<section class="dashboard-hero"><div><span class="pill">إدارة يومية</span><h2>المستخدمون / العملاء</h2><p>هذه الصفحة مخصصة للعملاء فقط. المتاجر تظهر في قسم المتاجر والسائقون في قسم السائقين بدون تكرار.</p></div><button id="refreshUsers" class="secondary-btn">↻ تحديث العملاء</button></section>
     ${identityOnlyMode?'<section class="alert warning">عرض العملاء من دالة الهوية (قراءة فقط). تعديل الحسابات معطل حتى إصلاح دالة المستخدمين.</section>':''}
     ${hasMissingRegisteredCustomers?`<section class="alert error" role="alert"><strong>تنبيه: قائمة العملاء غير مكتملة.</strong> دالة هوية العملاء تعرّفت على ${fmtNumber(r.registered_count)} حساب مسجل، لكن القائمة تعرض ${fmtNumber(r.rows.length)} فقط. لا تعتمد العدد الظاهر كإجمالي نهائي. يلزم فحص دالة admin_list_users وصلاحيات جلسة الإدارة. لم يتم تعديل أي حساب.</section>`:''}
+    <p id="usersEnrichmentStatus" class="panel-note" role="status" ${r.fallbackPending?'':'hidden'}>جارٍ استكمال معلومات الاتصال المتوفرة من الطلبات السابقة…</p>
     <section class="store-summary-grid">${actionMetricCard('إجمالي العملاء',fmtNumber(r.rows.length),'حسابات العملاء فقط','👥','users','all')}${actionMetricCard('نشطون',fmtNumber(activeCount),'حسابات العملاء المتاحة','✅','users-access','active')}${actionMetricCard('موقوفون',fmtNumber(suspendedCount),'إيقاف إداري مؤقت','⏸️','users-access','suspended')}</section>
     <section class="stores-toolbar"><label class="search-box">🔎<input id="usersSearch" type="search" placeholder="ابحث باسم العميل، البريد، الهاتف..." /></label><select id="usersAccessFilter"><option value="all">كل حالات المتابعة</option>${USER_ACCESS_OPTIONS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select><span id="usersResultCount" class="tag">${fmtNumber(r.rows.length)} عميل</span></section>
-    <article class="panel stores-panel"><div class="table-wrap"><table class="data-table users-table"><thead><tr><th>العميل</th><th>نوع الحساب</th><th>صلاحية الإدارة</th><th>الحالة</th><th>آخر دخول</th><th></th></tr></thead><tbody id="usersTableBody">${renderUserRows(r.rows)}</tbody></table></div></article>`;
-  document.getElementById('refreshUsers')?.addEventListener('click',renderUsersPage);document.getElementById('usersSearch')?.addEventListener('input',applyUsersFilters);document.getElementById('usersAccessFilter')?.addEventListener('change',applyUsersFilters);document.querySelectorAll('[data-metric-action="users-access"]').forEach(b=>b.addEventListener('click',()=>{const sel=document.getElementById('usersAccessFilter');if(sel)sel.value=b.dataset.metricValue||'all';applyUsersFilters();document.querySelector('.stores-toolbar')?.scrollIntoView({behavior:'smooth',block:'start'});}));wireUserRowButtons();consumePendingAdminTarget('users');
+    <article class="panel stores-panel"><div class="table-wrap"><table class="data-table users-table"><thead><tr><th>العميل</th><th>نوع الحساب</th><th>صلاحية الإدارة</th><th>الحالة</th><th>آخر دخول</th><th></th></tr></thead><tbody id="usersTableBody">${renderUserRows(r.rows.slice(0,ADMIN_VISIBLE_PAGE_SIZE))}</tbody></table></div><div class="admin-list-pager" id="usersListPager" hidden></div></article>`;
+  document.getElementById('refreshUsers')?.addEventListener('click',renderUsersPage);document.getElementById('usersSearch')?.addEventListener('input',applyUsersFilters);document.getElementById('usersAccessFilter')?.addEventListener('change',applyUsersFilters);document.querySelectorAll('[data-metric-action="users-access"]').forEach(b=>b.addEventListener('click',()=>{const sel=document.getElementById('usersAccessFilter');if(sel)sel.value=b.dataset.metricValue||'all';applyUsersFilters();document.querySelector('.stores-toolbar')?.scrollIntoView({behavior:'smooth',block:'start'});}));applyUsersFilters();consumePendingAdminTarget('users');
+  if(r.fallbackPending){
+    // First paint uses the authorized identity records; optional historical labels arrive separately.
+    const originalRows=usersPageState.rows;
+    const ordersR=await safeRows('orders');
+    if(!isCurrent()||originalRows!==usersPageState.rows)return;
+    const status=document.getElementById('usersEnrichmentStatus');
+    if(ordersR.ok){
+      usersPageState.rows=mergeCustomerIdentityFallback(originalRows,buildCustomerIdentityFallbackFromOrders(ordersR.rows));
+      if(status)status.hidden=true;
+      applyUsersFilters({resetPage:false});
+    }else if(status)status.textContent='تعذر استكمال بيانات الاتصال من الطلبات السابقة. بيانات الحساب الأساسية متاحة؛ أعد التحديث عند الحاجة.';
+  }
 }
 
 
@@ -2110,25 +2303,55 @@ function performanceMetrics(rows){
     avgMinutes: durations.length ? durations.reduce((a,b)=>a+b,0)/durations.length : null
   };
 }
-async function loadCombinedReportRows(){
+// Discover date coverage without transferring every historical report row.
+// If the deployed view has legacy/null dates, retain the old full-read path.
+async function discoverReportYears(){
+  const nowYear=new Date().getFullYear();
+  try{
+    const table='ht_order_report_rows_v1';
+    const [first,last,undated]=await Promise.all([
+      supabase.from(table).select('report_day').not('report_day','is',null).order('report_day',{ascending:true}).limit(1),
+      supabase.from(table).select('report_day').not('report_day','is',null).order('report_day',{ascending:false}).limit(1),
+      supabase.from(table).select('id').is('report_day',null).limit(1)
+    ]);
+    if(first.error||last.error||undated.error||undated.data?.length)return null;
+    if(!first.data?.length&&!last.data?.length)return [nowYear];
+    const a=String(first.data?.[0]?.report_day||''),b=String(last.data?.[0]?.report_day||'');
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(a)||!/^\d{4}-\d{2}-\d{2}$/.test(b))return null;
+    const min=Math.min(Number(a.slice(0,4)),nowYear),max=Math.max(Number(b.slice(0,4)),nowYear);
+    if(min<1900||max-min>100)return null;
+    return Array.from({length:max-min+1},(_,i)=>max-i);
+  }catch(_){return null;}
+}
+async function loadCombinedReportRows(year=null,isCurrent=()=>true){
   const rows=[];const size=500;
   try{
-    for(let offset=0;;offset+=size){
-      const r=await supabase.from('ht_order_report_rows_v1').select('*').order('report_day').order('id').range(offset,offset+size-1);
+    for(let offset=0;;){
+      if(!isCurrent())return {ok:false,error:'READ_SUPERSEDED'};
+      let query=supabase.from('ht_order_report_rows_v1').select('*');
+      if(year!==null)query=query.gte('report_day',`${year}-01-01`).lt('report_day',`${year+1}-01-01`);
+      const r=await query.order('report_day',{ascending:true}).order('id',{ascending:true}).range(offset,offset+size-1);
       if(r.error)return {ok:false,error:r.error.message};
-      rows.push(...(r.data||[]));if((r.data||[]).length<size)return {ok:true,rows};
+      const batch=r.data||[];if(!batch.length)return {ok:true,rows};
+      rows.push(...batch);offset+=batch.length;
     }
   }catch(e){return {ok:false,error:String(e)}}
 }
-async function loadReportsData(){
-  const [ordersR,storesR,profilesR,zonesR,areasR]=await Promise.all([loadCombinedReportRows(),fetchAdminRows('stores'),fetchAdminRows('partner_profiles'),fetchAdminRows('hala_zones'),fetchAdminRows('hala_zone_areas')]);
+async function loadReportsData(requestedYear=null,knownYears=null,isCurrent=()=>true){
+  const reportRead=(async()=>{
+    const years=knownYears||await discoverReportYears();
+    const year=years?(years.includes(requestedYear)?requestedYear:(years.includes(new Date().getFullYear())?new Date().getFullYear():years[0])):null;
+    const rows=await loadCombinedReportRows(year,isCurrent);
+    return {...rows,years,year};
+  })();
+  const [ordersR,storesR,profilesR,zonesR,areasR]=await Promise.all([reportRead,fetchAdminRows('stores'),fetchAdminRows('partner_profiles'),fetchAdminRows('hala_zones'),fetchAdminRows('hala_zone_areas')]);
   if(!ordersR.ok)return {ok:false,error:ordersR.error};
   const stores=new Map((storesR.ok?storesR.rows:[]).map(r=>[String(r.id),r]));
   const profiles=new Map((profilesR.ok?profilesR.rows:[]).map(r=>[String(r.id),r]));
   const zones=new Map((zonesR.ok?zonesR.rows:[]).map(r=>[String(r.id),r]));
   const areas=new Map((areasR.ok?areasR.rows:[]).map(r=>[String(r.id),r]));
   const dateField=detectDateField(ordersR.rows);
-  return {ok:true,orders:ordersR.rows,stores,profiles,zones,areas,dateField};
+  return {ok:true,orders:ordersR.rows,stores,profiles,zones,areas,dateField,years:ordersR.years,year:ordersR.year};
 }
 function reportsFilters(){return {
   from:document.getElementById('reportFrom')?.value||'',to:document.getElementById('reportTo')?.value||'',
@@ -2318,13 +2541,14 @@ function renderSimpleMonthReport(storeId,monthIndex,year){
   document.getElementById('backToSimpleStoreReport')?.addEventListener('click',()=>renderSimpleStoreReport(storeId,year));
   root.scrollIntoView({behavior:'smooth',block:'start'});
 }
-async function renderReportsPage(){
+async function renderReportsPage(requestedYear=null,knownYears=null){
+  const isCurrent=beginAdminPageRead('reports');
   const content=document.getElementById('content');content.innerHTML=`<section class="loading-panel"><div class="spinner"></div><h2>جارٍ تجهيز تقارير المتاجر...</h2><p>يتم تحميل الطلبات وحساب التقرير الشهري والسنوي لكل متجر.</p></section>`;
-  const r=await loadReportsData();if(!r.ok){content.innerHTML=`<section class="empty-state"><div class="empty-icon">📊</div><span class="pill">إدارة هلا طلب</span><h2>تعذر تحميل التقارير</h2><p>${escapeHtml(r.error||'خطأ غير معروف')}</p><p>تأكد من تنفيذ SQL ربط التقارير ومن صلاحية القراءة.</p></section>`;return;}
+  const r=await loadReportsData(requestedYear,knownYears,isCurrent);if(!isCurrent())return;if(!r.ok){content.innerHTML=`<section class="empty-state"><div class="empty-icon">📊</div><span class="pill">إدارة هلا طلب</span><h2>تعذر تحميل التقارير</h2><p>${escapeHtml(r.error||'خطأ غير معروف')}</p><p>تأكد من تنفيذ SQL ربط التقارير ومن صلاحية القراءة.</p></section>`;return;}
   reportsPageState.orders=r.orders;reportsPageState.stores=r.stores;reportsPageState.profiles=r.profiles;reportsPageState.zones=r.zones;reportsPageState.areas=r.areas;reportsPageState.dateField=r.dateField;
-  const years=monthlyReportYears(r.orders);const selected=years[0]||new Date().getFullYear();
+  const years=r.years||monthlyReportYears(r.orders);const selected=r.year??(years[0]||new Date().getFullYear());
   content.innerHTML=`<section class="dashboard-hero simple-reports-hero"><div><span class="pill">إدارة هلا طلب</span><h2>تقارير المتاجر</h2><p>كل متجر له تقرير مستقل. افتح المتجر لمشاهدة التقرير السنوي ثم افتح أي شهر لمشاهدة طلباته.</p></div><label class="simple-report-year">السنة<select id="simpleReportYear">${years.map(y=>`<option value="${y}" ${y===selected?'selected':''}>${y}</option>`).join('')}</select></label></section><div id="simpleReportsRoot"></div>`;
-  document.getElementById('simpleReportYear')?.addEventListener('change',e=>renderSimpleReportStoreList(Number(e.target.value)));
+  document.getElementById('simpleReportYear')?.addEventListener('change',e=>{const year=Number(e.target.value);if(r.years)renderReportsPage(year,r.years);else renderSimpleReportStoreList(year);});
   renderSimpleReportStoreList(selected);
 }
 
@@ -2337,19 +2561,41 @@ let systemSupportRealtimeSafetyTimer = null;
 let systemSupportRealtimeStatus = 'idle';
 
 const systemPageState = {
-  tab: 'overview',
+  tab: 'home',
   categories: [], clientCategories: [], coupons: [], platformCoupons: [], couponSettlements: [], promotions: [], platformOffers: [], support: [], partnerSupport: [], pinResets: [], phoneVerifications: [], commissions: [], subscriptions: [], settings: [], audit: [], stores: [],
   categoryTable: null, clientCategoryTable: null, couponTable: null, platformCouponTable: null, promotionTable: null, supportTable: null, partnerSupportTable: null, pinResetTable: null, phoneVerificationTable: null,
   offerFilter: 'all', offerSearch: '', editingPlatformCouponId:null, editingPlatformOfferId:null, settlementFilter:'all', settlementSearch:'',
   categorySearch:'', categoryStoreFilter:'all', categoryStatusFilter:'all', editingCategoryId:null,
   clientCategorySearch:'', clientCategoryStatusFilter:'all', editingClientCategoryId:null,
   financeSearch:'', financeStoreFilter:'all', financeStatusFilter:'all', editingCommissionId:null, editingSubscriptionId:null,
-  pinPartnerFilter:'all',
+  pinPartnerFilter:'all', securityHistory:{},
 };
 const SYSTEM_TABS = [
   ['overview','نظرة عامة'], ['home-groups','مجموعات الصفحة الرئيسية'], ['client-categories','تصنيفات العميل'], ['categories','أقسام منتجات المتاجر'], ['offers','الكوبونات والعروض'], ['external-ads','إعلانات الروابط الخارجية'],
-  ['finance','العمولات والاشتراكات'], ['christmas','🎄 الكريسماس'], ['customer-update','تحديث تطبيق العميل'], ['pin-customers','استرجاع PIN العملاء'], ['phone-verification','تأكيد أرقام العملاء'], ['pin-partners','استرجاع PIN الشركاء'], ['support','الدعم'], ['settings','إعدادات النظام'], ['audit','سجل العمليات']
+  ['finance','العمولات والاشتراكات'], ['christmas','الكريسماس'], ['customer-update','تحديث تطبيق العميل'], ['pin-customers','استرجاع PIN العملاء'], ['phone-verification','تأكيد أرقام العملاء'], ['pin-partners','استرجاع PIN الشركاء'], ['support','الدعم'], ['settings','إعدادات النظام'], ['audit','سجل العمليات']
 ];
+const SYSTEM_GROUPS = [
+  {id:'accounts', title:'العملاء والحسابات', icon:'users', description:'تأكيد الأرقام، استرجاع الحسابات والدعم', tools:[
+    ['phone-verification','phone'],['pin-customers','lock'],['pin-partners','lock'],['support','support'],['customer-update','update']]},
+  {id:'content', title:'المتاجر والمحتوى', icon:'stores', description:'تنظيم المتاجر وتصنيفات التطبيق والعمولات', tools:[
+    ['home-groups','grid'],['client-categories','list'],['categories','list'],['finance','finance']]},
+  {id:'marketing', title:'التسويق والحملات', icon:'marketing', description:'السحوبات والجوائز والإعلانات وإشعارات العملاء', tools:[
+    ['draws','gift','سحوبات هلا طلب','draws.html'],['prize-contests','gift','المسابقات والجوائز','prize-contests.html'],['video-campaigns','video','إعلانات الفيديو','video-campaigns.html'],['teaser-ads','marketing','الإعلانات التشويقية','teaser-ads.html'],['customer-campaigns','bell','إرسال إشعارات للعملاء','customer-campaigns.html'],['offers','gift'],['external-ads','link'],['christmas','season']]},
+  {id:'operations', title:'النظام والإعدادات', icon:'system', description:'متابعة المنصة وإعداداتها وتخصيص السائقين', tools:[
+    ['overview','monitor'],['settings','system'],['audit','list'],['driver-assignments','drivers','تخصيص سائقي هلا طلب','hala-driver-assignments.html']]},
+];
+function systemToolGroup(tab){return SYSTEM_GROUPS.find(g=>g.tools.some(t=>t[0]===tab));}
+function systemToolTitle(tab){return SYSTEM_TABS.find(t=>t[0]===tab)?.[1]||tab;}
+function systemNavCard({id,icon,title,description='',href}){
+  const body=`<span class="admin-hub-icon">${adminNavIcon(icon)}</span><span class="admin-hub-card-text"><strong>${escapeHtml(title)}</strong>${description?`<small>${escapeHtml(description)}</small>`:''}</span><span class="admin-hub-arrow">${adminNavIcon('arrow')}</span>`;
+  return href?`<a class="admin-hub-card" href="./${href}">${body}</a>`:`<button type="button" class="admin-hub-card" data-system-tab="${id}">${body}</button>`;
+}
+function systemSectionHeader(title,description,back,backLabel){return `<header class="admin-hub-header"><div><span class="admin-hub-kicker">هلا طلب / إدارة النظام</span><h2>${escapeHtml(title)}</h2>${description?`<p>${escapeHtml(description)}</p>`:''}</div>${back?`<button type="button" class="admin-hub-back" data-system-tab="${back}">${adminNavIcon('back')}${escapeHtml(backLabel)}</button>`:''}</header>`;}
+function renderSystemDirectory(group){
+  const content=document.getElementById('content');
+  content.innerHTML=`<div class="admin-hub">${systemSectionHeader(group?group.title:'إدارة النظام',group?group.description:'اختر القسم للوصول إلى أدوات الإدارة.',group?'home':null,'إدارة النظام')}<div class="admin-hub-grid ${group?'admin-hub-tools':''}">${group?group.tools.map(([id,icon,title,href])=>systemNavCard({id,icon,title:title||systemToolTitle(id),href})).join(''):SYSTEM_GROUPS.map(g=>systemNavCard({...g})).join('')}</div></div>`;
+  wireSystemTabs();
+}
 async function systemSafeRows(table, limit=5000) {
   try {
     const { data, error } = await supabase.from(table).select('*').limit(limit);
@@ -2365,70 +2611,95 @@ async function systemFirstRows(list) {
 }
 // Read all phone verification requests in deterministic, newest-first pages.
 // A single un-ordered .limit(5000) is capped by Supabase and hides new requests.
-async function loadCustomerPhoneVerificationRows(){
-  const table='customer_phone_verification_requests';
-  const size=500;
-  const all=[];
-  for(let offset=0;offset<100000;offset+=size){
-    const {data,error}=await supabase.from(table).select('*')
-      .order('requested_at',{ascending:false})
-      .range(offset,offset+size-1);
-    if(error) return {ok:false,rows:all,table,error:error.message};
-    const rows=data||[];
-    all.push(...rows);
-    if(rows.length<size) return {ok:true,rows:all,table};
+function securityRequestKey(r,kind){
+  // Keep different account roles independent. Prefer the registered account ID.
+  const role=kind==='pin'?String(r.account_role||''): 'customer';
+  const identity=r.auth_user_id?`user:${r.auth_user_id}`:r.phone_e164?`phone:${normalizePhoneForWhatsApp(r.phone_e164)}`:`id:${r.id}`;
+  return `${role}:${identity}`;
+}
+function latestSecurityRequests(rows,kind){
+  const sorted=[...rows].sort((a,b)=>(Date.parse(b.requested_at)||0)-(Date.parse(a.requested_at)||0)||String(b.id).localeCompare(String(a.id)));
+  const seen=new Set();
+  return sorted.filter(r=>{const key=securityRequestKey(r,kind);if(seen.has(key))return false;seen.add(key);return true;});
+}
+function pendingSecurityRequests(rows,kind){
+  return latestSecurityRequests(rows,kind).filter(r=>String(r.status).toLowerCase()==='pending' && !r.issued_at);
+}
+async function readSecurityRequestRows(kind){
+  const table=kind==='pin'?'phone_pin_reset_requests':'customer_phone_verification_requests';
+  const fields='id,auth_user_id,phone_e164,status,requested_at,issued_at,code_expires_at'+(kind==='pin'?',account_role':'');
+  const size=500, all=[];
+  try{
+    for(let offset=0;;offset+=size){
+      const {data,error}=await supabase.from(table).select(fields).order('requested_at',{ascending:false}).order('id',{ascending:false}).range(offset,offset+size-1);
+      if(error)throw Error(error.message);
+      const rows=data||[];all.push(...rows);
+      if(rows.length<size)return {ok:true,rows:all,table};
+    }
+  }catch(e){return {ok:false,rows:[],table,error:e.message||String(e)};}
+}
+let securityReadQueue=Promise.resolve();
+function loadSecuritySnapshot(){
+  // Serialize snapshots so a stale response cannot overwrite newer state.
+  const run=async()=>{
+    const [pin,phone]=await Promise.all([readSecurityRequestRows('pin'),readSecurityRequestRows('phone')]);
+    for(const [r,rowsKey,tableKey,errorKey] of [[pin,'pinResets','pinResetTable','pinResetLoadError'],[phone,'phoneVerifications','phoneVerificationTable','phoneVerificationLoadError']]){
+      systemPageState[errorKey]=r.ok?'':r.error;
+      if(r.ok){systemPageState[rowsKey]=r.rows;systemPageState[tableKey]=r.table;}
+    }
+    return {pin,phone};
+  };
+  const result=securityReadQueue.then(run,run);
+  securityReadQueue=result.catch(()=>{});
+  return result;
+}
+async function loadSystemSecurityRequests(tab){await loadAdminNotifications();}
+// Tool-scoped reads, including after save. No unrelated finance, support or offers fetches.
+async function loadSystemData(tab=systemPageState.tab) {
+  const keys={
+    'home-groups':['clientCategories','stores','homeMappings','homeOrder'],
+    'client-categories':['clientCategories','homeMappings'],
+    'categories':['categories','stores'],
+    'offers':['coupons','platformCoupons','couponSettlements','promotions','stores'],
+    'finance':['commissions','subscriptions','stores'],
+    'settings':['settings','stores'],
+    'audit':['audit','stores'],
+    'overview':['categories','clientCategories','coupons','promotions','support','settings']
+  }[tab]||[];
+  const readers={
+    categories:()=>systemFirstRows(['product_categories','store_categories']),
+    clientCategories:()=>systemFirstRows(['system_categories']),
+    coupons:()=>systemFirstRows(['coupons']),
+    platformCoupons:()=>systemFirstRows(['platform_coupon_campaigns']),
+    couponSettlements:()=>systemFirstRows(['platform_coupon_settlements']),
+    promotions:()=>systemFirstRows(['store_promotions','promotions']),
+    support:()=>systemFirstRows(['customer_support_conversations','support_tickets']),
+    commissions:()=>systemSafeRows('admin_commission_rules'),
+    subscriptions:()=>systemSafeRows('admin_subscriptions'),
+    settings:()=>systemSafeRows('admin_system_settings'),
+    audit:()=>systemSafeRows('admin_audit_log',1000),
+    stores:()=>systemSafeRows('stores'),
+    homeMappings:()=>loadHomeGroupMappings(),
+    homeOrder:()=>supabase.from('home_store_group_store_orders').select('store_id,sort_order').limit(5000)
+  };
+  const generation=adminPageReadGeneration;
+  const results=Object.fromEntries(await Promise.all(keys.map(async key=>[key,await readers[key]()] )));
+  if(generation!==adminPageReadGeneration||tab!==systemPageState.tab)return;
+  const tables={categories:'categoryTable',clientCategories:'clientCategoryTable',coupons:'couponTable',platformCoupons:'platformCouponTable',promotions:'promotionTable',support:'supportTable'};
+  for(const [key,result] of Object.entries(results)){
+    if(key==='homeMappings'||key==='homeOrder')continue;
+    systemPageState[key]=result.rows||[];
+    if(tables[key])systemPageState[tables[key]]=result.table||null;
   }
-  return {ok:false,rows:all,table,error:'تجاوز عدد الطلبات الحد المسموح للتحميل'};
-}
-async function loadSystemSecurityRequests(tab){
-  if(tab==='phone-verification'){
-    const r=await loadCustomerPhoneVerificationRows();
-    systemPageState.phoneVerifications=r.rows;
-    systemPageState.phoneVerificationTable=r.table;
-    systemPageState.phoneVerificationLoadError=r.ok?'':r.error;
-  } else if(tab==='pin-customers' || tab==='pin-partners'){
-    const r=await systemFirstRows(['phone_pin_reset_requests']);
-    systemPageState.pinResets=r.rows;
-    systemPageState.pinResetTable=r.table;
+  if(results.promotions)systemPageState.platformOffers=systemPageState.promotions.filter(r=>String(r.source||'').toLowerCase()==='admin');
+  if(results.homeOrder){
+    const orderMap=new Map((results.homeOrder.data||[]).map(r=>[String(r.store_id),Number(r.sort_order)]));
+    systemPageState.stores=systemPageState.stores.map(st=>({...st,_home_store_order:orderMap.get(String(st.id))??null}));
   }
+  // Do not show a default/off setting as if it were confirmed when reading fails.
+  if(results.settings&&!results.settings.ok)throw Error(results.settings.error||'تعذر قراءة إعدادات النظام');
 }
-async function loadSystemData() {
-  const [categories, clientCategories, coupons, platformCoupons, couponSettlements, promotions, support, partnerSupport, pinResets, phoneVerifications, commissions, subscriptions, settings, audit, stores] = await Promise.all([
-    systemFirstRows(['product_categories','store_categories']),
-    systemFirstRows(['system_categories']),
-    systemFirstRows(['coupons']),
-    systemFirstRows(['platform_coupon_campaigns']),
-    systemFirstRows(['platform_coupon_settlements']),
-    systemFirstRows(['store_promotions','promotions']),
-    systemFirstRows(['customer_support_conversations','support_tickets']),
-    systemFirstRows(['partner_support_tickets']),
-    systemFirstRows(['phone_pin_reset_requests']),
-    loadCustomerPhoneVerificationRows(),
-    systemSafeRows('admin_commission_rules'),
-    systemSafeRows('admin_subscriptions'),
-    systemSafeRows('admin_system_settings'),
-    systemSafeRows('admin_audit_log', 1000),
-    systemSafeRows('stores'),
-  ]);
-  await loadHomeGroupMappings();
-  const orderRead=await supabase.from('home_store_group_store_orders').select('store_id,sort_order').limit(5000);
-  const orderMap=new Map((orderRead.data||[]).map(r=>[String(r.store_id),Number(r.sort_order)]));
-  Object.assign(systemPageState, {
-    categories:categories.rows, categoryTable:categories.table,
-    clientCategories:clientCategories.rows, clientCategoryTable:clientCategories.table,
-    coupons:coupons.rows, couponTable:coupons.table,
-    platformCoupons:platformCoupons.rows, platformCouponTable:platformCoupons.table,
-    couponSettlements:couponSettlements.rows,
-    promotions:promotions.rows, promotionTable:promotions.table,
-    platformOffers:promotions.rows.filter(r=>String(r.source||'').toLowerCase()==='admin'),
-    support:support.rows, supportTable:support.table,
-    partnerSupport:partnerSupport.rows, partnerSupportTable:partnerSupport.table,
-    pinResets:pinResets.rows, pinResetTable:pinResets.table,
-    phoneVerifications:phoneVerifications.rows, phoneVerificationTable:phoneVerifications.table,
-    commissions:commissions.rows, subscriptions:subscriptions.rows,
-    settings:settings.rows, audit:audit.rows, stores:stores.rows.map(st=>({...st,_home_store_order:orderMap.get(String(st.id))??null})),
-  });
-}
+
 function systemBool(value) { return value === true || value === 1 || String(value).toLowerCase() === 'true'; }
 function systemShort(value) { const s=String(value || '—'); return s.length>14 ? `${s.slice(0,8)}…${s.slice(-4)}` : s; }
 function systemStoreName(id) {
@@ -2462,9 +2733,7 @@ function renderSystemOverview() {
 }
 function wireSystemOverview(){
   document.getElementById('openSystemSettingsFromOverview')?.addEventListener('click',()=>{
-    systemPageState.tab='settings';
-    document.querySelectorAll('[data-system-tab]').forEach(x=>x.classList.toggle('active',x.dataset.systemTab==='settings'));
-    renderSystemTab();
+    openSystemSection('settings');
   });
   document.getElementById('overviewDriverApprovalToggle')?.addEventListener('click',async e=>{
     const value=e.currentTarget.dataset.driverApprovalToggle;
@@ -2485,10 +2754,15 @@ function wireSystemOverview(){
 let HOME_GROUP_OPTIONS=[];
 function homeGroupSelector(selected){return `<option value="">اختر المجموعة الرئيسية</option>`+HOME_GROUP_OPTIONS.map(([id,label])=>`<option value="${id}" ${selected===id?'selected':''}>${label}</option>`).join('');}
 async function loadHomeGroupMappings(){
-  const groupsResult=await supabase.from('home_store_groups').select('id,title_ar,sort_order').order('sort_order',{ascending:true});
+  const generation=adminPageReadGeneration;
+  const [groupsResult,mappingsResult]=await Promise.all([
+    supabase.from('home_store_groups').select('id,title_ar,sort_order').order('sort_order',{ascending:true}),
+    supabase.from('home_store_group_categories').select('category_id,group_id')
+  ]);
+  if(generation!==adminPageReadGeneration)return;
   if(groupsResult.error){HOME_GROUP_OPTIONS=[];systemPageState.homeGroupsError=groupsResult.error.message;systemPageState.homeGroupMappings={};return;}
   HOME_GROUP_OPTIONS=(groupsResult.data||[]).map(g=>[String(g.id),String(g.title_ar)]);
-  const {data,error}=await supabase.from('home_store_group_categories').select('category_id,group_id');
+  const {data,error}=mappingsResult;
   if(error){systemPageState.homeGroupMappings={};systemPageState.homeGroupsError=error.message;return;}
   systemPageState.homeGroupMappings=Object.fromEntries((data||[]).map(r=>[String(r.category_id),r.group_id]));
   systemPageState.homeGroupsError=null;
@@ -3010,10 +3284,52 @@ function wireSystemFinance(){
   document.querySelectorAll('[data-subscription-edit]').forEach(b=>b.addEventListener('click',()=>{systemPageState.editingSubscriptionId=b.dataset.subscriptionEdit;renderSystemTab();}));document.querySelectorAll('[data-subscription-pause]').forEach(b=>b.addEventListener('click',()=>systemToggleSubscription(b.dataset.subscriptionPause,b.dataset.status)));document.querySelectorAll('[data-subscription-delete]').forEach(b=>b.addEventListener('click',()=>systemDeleteSubscription(b.dataset.subscriptionDelete)));
 }
 
+let supportUnreadState={count:0, groups:[],error:'',loaded:false};
+let supportUnreadQueue=Promise.resolve();
+function supportUnreadCount(source,id){return Number(supportUnreadState.groups.find(g=>g.source===source&&String(g.conversation_id)===String(id))?.count||0);}
+function updateSupportBell(){
+  const badge=document.getElementById('supportBellBadge'); if(!badge)return;
+  const {count,error}=supportUnreadState;
+  badge.textContent=error?'!':count>99?'99+':String(count);
+  badge.title=error?'تعذر تحديث عداد الدعم':`${count} رسالة دعم غير مقروءة`;
+  badge.classList.toggle('hidden',!error&&count===0);
+  document.getElementById('supportBellBtn')?.setAttribute('aria-label',error?'الدعم — تعذر تحديث العداد':`الدعم — ${count} رسالة غير مقروءة`);
+}
+function refreshSupportUnread(){
+  const run=async()=>{
+    if(!document.getElementById('supportBellBtn'))return;
+    try{
+      const {data,error}=await supabase.rpc('hala_admin_support_unread_r19');
+      if(error)throw Error(error.message);
+      if(!data||!Array.isArray(data.groups)||!Number.isSafeInteger(Number(data.count))||Number(data.count)<0)throw Error('INVALID_SUPPORT_COUNT');
+      supportUnreadState={count:Number(data.count),groups:data.groups,error:'',loaded:true};
+    }catch(e){supportUnreadState={...supportUnreadState,error:e.message||String(e)};}
+    updateSupportBell();
+  };
+  const next=supportUnreadQueue.then(run,run);supportUnreadQueue=next.catch(()=>{});return next;
+}
+async function loadSupportOnly(){
+  const read=async tables=>{
+    for(const table of tables){
+      const rows=[];
+      try{for(let offset=0;;offset+=500){const {data,error}=await supabase.from(table).select('*').order('id',{ascending:true}).range(offset,offset+499);if(error)throw Error(error.message);rows.push(...(data||[]));if((data||[]).length<500)return {table,rows};}}
+      catch(e){console.warn('Support list read failed:',table,e.message);}
+    }
+    return null;
+  };
+  const [customer,partner]=await Promise.all([read(['customer_support_conversations','support_tickets']),read(['partner_support_tickets'])]);
+  if(customer){systemPageState.support=customer.rows;systemPageState.supportTable=customer.table;}
+  if(partner){systemPageState.partnerSupport=partner.rows;systemPageState.partnerSupportTable=partner.table;}
+  systemPageState.supportListError=!customer||!partner;
+}
+let supportRefreshRunning=false, supportRefreshAgain=false;
 async function refreshSupportRealtimeUi() {
+  if(supportRefreshRunning){supportRefreshAgain=true;return;}
+  supportRefreshRunning=true;
   try {
-    await Promise.all([loadSystemData(), loadAdminNotifications()]);
-    if (['support','pin-customers','pin-partners'].includes(systemPageState.tab) && document.getElementById('systemTabContent')) {
+    const supportOpen=systemPageState.tab==='support'&&document.getElementById('systemTabContent')||document.getElementById('supportConversationModal');
+    await Promise.all([loadAdminNotifications(),refreshSupportUnread(),supportOpen?loadSupportOnly():Promise.resolve()]);
+    if (['support','pin-customers','pin-partners','phone-verification'].includes(systemPageState.tab) && document.getElementById('systemTabContent')) {
       renderSystemTab();
     }
     if (document.getElementById('adminNotificationPanel')) renderNotificationPanel();
@@ -3025,15 +3341,16 @@ async function refreshSupportRealtimeUi() {
       if(found.row){
         const messages=await loadSupportConversationMessages(found.source,found.row);
         const list=document.getElementById('supportMessageList');
-        if(list){
+        if(list && modal===document.getElementById("supportConversationModal")){
           list.innerHTML=renderSupportMessageRows(messages,found.source,found.row);
           list.scrollTop=list.scrollHeight;
+          if(document.visibilityState==='visible') await markAdminSupportRead(found.source,found.row.id,messages);
         }
       }
     }
   } catch (e) {
     console.warn('Support realtime refresh failed:', e?.message||e);
-  }
+  } finally {supportRefreshRunning=false;if(supportRefreshAgain){supportRefreshAgain=false;scheduleSupportRealtimeRefresh();}}
 }
 function scheduleSupportRealtimeRefresh(){
   clearTimeout(systemSupportRealtimeTimer);
@@ -3111,19 +3428,26 @@ function supportConversationSource(id, requestedSource='') {
   const customer=systemPageState.support.find(r=>String(r.id)===String(id));
   return customer?{source:'customer',row:customer}:{source:'partner',row:systemPageState.partnerSupport.find(r=>String(r.id)===String(id))};
 }
+async function readSupportMessagePages(table,foreignKey,id){
+  const rows=[];
+  for(let offset=0;;offset+=500){
+    const {data,error}=await supabase.from(table).select('*').eq(foreignKey,id).order('created_at',{ascending:true}).order('id',{ascending:true}).range(offset,offset+499);
+    if(error)throw Object.assign(Error(error.message),{code:error.code});
+    rows.push(...(data||[]));if((data||[]).length<500)return rows;
+  }
+}
 async function loadSupportConversationMessages(source, conversation) {
   if(source==='customer') {
-    const {data,error}=await supabase.from('customer_support_messages').select('*').eq('conversation_id',conversation.id).order('created_at',{ascending:true});
-    if(error) throw new Error(error.message);
-    return (data||[]).map(m=>({role:pick(m,['sender_type','sender_role'],'customer'),text:pick(m,['message','body','text'],'—'),created_at:pick(m,['created_at','sent_at'],null)}));
+    const data=await readSupportMessagePages('customer_support_messages','conversation_id',conversation.id);
+    return (data||[]).map(m=>({eventKey:'customer-message:'+m.id,role:pick(m,['sender_type','sender_role'],'customer'),text:pick(m,['message','body','text'],'—'),created_at:pick(m,['created_at','sent_at'],null)}));
   }
   const seed=[];
   const firstText=pick(conversation,['message','body','description','details','content'],'');
-  if(firstText) seed.push({role:pick(conversation,['partner_type','role','sender_role','type'],'partner'),text:firstText,created_at:pick(conversation,['created_at'],null)});
+  if(firstText) seed.push({eventKey:'partner-ticket:'+conversation.id,role:pick(conversation,['partner_type','role','sender_role','type'],'partner'),text:firstText,created_at:pick(conversation,['created_at'],null)});
   try {
-    const {data,error}=await supabase.from('partner_support_messages').select('*').eq('ticket_id',conversation.id).order('created_at',{ascending:true});
-    if(!error && data?.length) return [...seed,...data.map(m=>({role:pick(m,['sender_role','sender_type','role'],'partner'),text:pick(m,['message','body','text'],'—'),created_at:pick(m,['created_at','sent_at'],null)}))];
-  } catch (_) {}
+    const data=await readSupportMessagePages('partner_support_messages','ticket_id',conversation.id);
+    if(data?.length) return [...seed,...data.map(m=>({eventKey:'partner-message:'+m.id,role:pick(m,['sender_role','sender_type','role'],'partner'),text:pick(m,['message','body','text'],'—'),created_at:pick(m,['created_at','sent_at'],null)}))];
+  } catch (e) {if(!['42P01','PGRST205','PGRST204'].includes(e.code))throw e;}
   const adminReply=pick(conversation,['admin_reply','reply','response','admin_response'],'');
   if(adminReply) seed.push({role:'admin',text:adminReply,created_at:pick(conversation,['admin_replied_at','updated_at'],null)});
   return seed;
@@ -3153,28 +3477,46 @@ async function sendAdminSupportReply(source, conversation, text) {
   const {error:updateError}=await supabase.from('partner_support_tickets').update(update).eq('id',conversation.id);
   if(updateError) console.warn('تم حفظ الرد في سجل الرسائل لكن تعذر تحديث ملخص التذكرة:',updateError.message);
 }
-async function markAdminSupportRead(source, conversationId) {
-  if(!conversationId) return;
-  try {
-    await supabase.rpc('admin_mark_support_ticket_read_v1',{p_source:source==='partner'?'partner':'customer',p_id:conversationId});
-    await loadAdminNotifications();
-  } catch(e) { console.warn('Mark support read failed:',e?.message||e); }
+async function markAdminSupportRead(source, conversationId, messages=[]){
+  if(!conversationId||document.visibilityState!=='visible')return;
+  if(supportUnreadState.loaded&&!supportUnreadState.error&&!supportUnreadCount(source,conversationId))return;
+  const keys=[...new Set(messages.map(m=>m.eventKey).filter(Boolean))];
+  if(!keys.length)return;
+  // Shared server receipt, not localStorage. Only displayed event IDs are acknowledged.
+  try{
+    for(let i=0;i<keys.length;i+=500){
+      const {error}=await supabase.rpc('hala_admin_support_mark_read_r19',{p_source:source,p_conversation_id:conversationId,p_event_keys:keys.slice(i,i+500)});
+      if(error)throw Error(error.message);
+    }
+    await refreshSupportUnread();
+    if(systemPageState.tab==='support'&&document.getElementById('systemTabContent'))renderSystemTab();
+  }catch(e){console.warn('Support receipt failed:',e?.message||e);}
 }
 async function openSupportConversation(conversationId, requestedSource='') {
   if(!conversationId) return;
-  const found=supportConversationSource(conversationId,requestedSource);const conversation=found.row;const source=found.source;
+  const found=supportConversationSource(conversationId,requestedSource);let conversation=found.row;const source=found.source;
+  if(!conversation && ['customer','partner'].includes(requestedSource)){
+    const table=requestedSource==='partner'?'partner_support_tickets':'customer_support_conversations';
+    const {data,error}=await supabase.from(table).select('*').eq('id',conversationId).maybeSingle();
+    if(!error&&data){conversation=data;const key=requestedSource==='partner'?'partnerSupport':'support';systemPageState[key].push(data);}
+  }
   if(!conversation){alert('تعذر العثور على التذكرة.');return;}
-  await markAdminSupportRead(source,conversation.id);
   let messages=[];try{messages=await loadSupportConversationMessages(source,conversation);}catch(e){alert('تعذر فتح رسائل الدعم: '+e.message);return;}
   const overlay=document.createElement('div');overlay.className='modal-overlay';overlay.id='supportConversationModal';
   const subject=pick(conversation,['subject_ar','subject','subject_en','title'],'محادثة دعم');
   overlay.dataset.supportSource=source;
   overlay.dataset.supportConversationId=String(conversation.id||'');
   overlay.innerHTML=`<section class="modal-card support-modal"><div class="modal-head"><div><span class="pill">${source==='partner'?'دعم المتجر / السائق':'دعم العميل'}</span><h2>${escapeHtml(subject)}</h2><p class="modal-subtitle">المحادثة تتحدث تلقائيًا عند وصول أي رسالة جديدة.</p></div><button class="icon-btn" id="closeSupportModal">✕</button></div><div class="support-message-list" id="supportMessageList">${renderSupportMessageRows(messages,source,conversation)}</div><form id="supportReplyForm" class="support-reply-composer"><label>رد الإدارة<textarea id="supportReplyText" rows="4" maxlength="2000" placeholder="اكتب الرد هنا..." required></textarea></label><div class="support-reply-actions"><span id="supportReplyMessage" class="panel-note"></span><button class="primary-btn compact" id="sendSupportReply" type="submit">إرسال الرد</button></div></form></section>`;
+  document.getElementById('supportConversationModal')?.remove();
   document.body.appendChild(overlay);
+  if(document.visibilityState==='visible'){
+    void markAdminSupportRead(source,conversation.id,messages);
+    // Preserve the pre-existing read integration for legacy consumers.
+    void (async()=>{try{const {error}=await supabase.rpc('admin_mark_support_ticket_read_v1',{p_source:source,p_id:conversation.id});if(error)console.warn('Legacy support read:',error.message);}catch(e){console.warn('Legacy support read:',e);}})();
+  }
   requestAnimationFrame(()=>{const list=document.getElementById('supportMessageList');if(list)list.scrollTop=list.scrollHeight;});
   const close=()=>overlay.remove();document.getElementById('closeSupportModal').onclick=close;overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
-  document.getElementById('supportReplyForm').addEventListener('submit',async e=>{e.preventDefault();const btn=document.getElementById('sendSupportReply');const msg=document.getElementById('supportReplyMessage');const input=document.getElementById('supportReplyText');const text=input.value.trim();if(!text)return;btn.disabled=true;btn.textContent='جارٍ الإرسال...';msg.textContent='';try{await sendAdminSupportReply(source,conversation,text);messages=await loadSupportConversationMessages(source,conversation);document.getElementById('supportMessageList').innerHTML=renderSupportMessageRows(messages,source,conversation);const list=document.getElementById('supportMessageList');if(list)list.scrollTop=list.scrollHeight;input.value='';msg.textContent='تم إرسال الرد وحفظه بنجاح.';await loadSystemData();}catch(err){msg.textContent='تعذر إرسال الرد: '+err.message;}finally{btn.disabled=false;btn.textContent='إرسال الرد';}});
+  document.getElementById('supportReplyForm').addEventListener('submit',async e=>{e.preventDefault();const btn=document.getElementById('sendSupportReply');const msg=document.getElementById('supportReplyMessage');const input=document.getElementById('supportReplyText');const text=input.value.trim();if(!text)return;btn.disabled=true;btn.textContent='جارٍ الإرسال...';msg.textContent='';try{await sendAdminSupportReply(source,conversation,text);messages=await loadSupportConversationMessages(source,conversation);document.getElementById('supportMessageList').innerHTML=renderSupportMessageRows(messages,source,conversation);const list=document.getElementById('supportMessageList');if(list)list.scrollTop=list.scrollHeight;input.value='';msg.textContent='تم إرسال الرد وحفظه بنجاح.';await loadSupportOnly();await markAdminSupportRead(source,conversation.id,messages);}catch(err){msg.textContent='تعذر إرسال الرد: '+err.message;}finally{btn.disabled=false;btn.textContent='إرسال الرد';}});
 }
 
 function pinResetRoleLabel(role){return role==='driver'?'سائق':role==='business'?'متجر':'عميل';}
@@ -3207,12 +3549,45 @@ function openPinWhatsApp(phone,role,code){
   const text=encodeURIComponent(pinWhatsAppMessage(role,code));
   window.open(`https://wa.me/${value}?text=${text}`,'_blank','noopener,noreferrer');
 }
+function securityHistoryToolbar(tab,error){
+  const history=!!systemPageState.securityHistory[tab];
+  return `${error?`<div class="inline-alert warning">تعذر تحديث الطلبات: ${escapeHtml(error)}. لا تعتمد على الأعداد حتى إعادة الاتصال.</div>`:''}<div class="pin-recovery-filters"><button type="button" class="system-tab ${!history?'active':''}" data-security-history="pending">بانتظار إصدار الرمز</button><button type="button" class="system-tab ${history?'active':''}" data-security-history="history">آخر الطلبات المعالجة</button></div>${history?'<p class="muted-cell">آخر طلب لكل حساب. إصدار الرمز لا يعني تأكيد تسليمه عبر واتساب. أعد فتح الرمز فقط عند الحاجة.</p>':''}`;
+}
+function wireSecurityHistory(tab){
+  document.querySelectorAll('[data-security-history]').forEach(b=>b.addEventListener('click',()=>{systemPageState.securityHistory[tab]=b.dataset.securityHistory==='history';renderSystemTab();}));
+}
+const securityActionsInFlight=new Set();
+async function verifySecurityAction(kind,id,allowIssued=false){
+  await loadAdminNotifications();
+  const error=kind==='pin'?systemPageState.pinResetLoadError:systemPageState.phoneVerificationLoadError;
+  if(error)throw Error('تعذر التحقق من أحدث حالة الطلب. حاول مرة أخرى.');
+  const rows=kind==='pin'?systemPageState.pinResets:systemPageState.phoneVerifications;
+  const row=latestSecurityRequests(rows,kind).find(r=>String(r.id)===String(id));
+  if(!row)throw Error('يوجد طلب أحدث لهذا الحساب. تم تحديث القائمة.');
+  if(row.status==='pending'&&!row.issued_at)return row;
+  if(allowIssued&&row.status==='issued')return row;
+  throw Error('تمت معالجة هذا الطلب مسبقاً. تم تحديث القائمة.');
+}
+function securityActionError(e){
+  const message=String(e?.message||e);
+  return /NEWER_REQUEST_EXISTS|REQUEST_NOT_OPEN|RESET_REQUEST_NOT_OPEN/.test(message)?'يوجد طلب أحدث أو تمت معالجة الطلب. تم تحديث القائمة.':message;
+}
+async function runSecurityIssue(kind,id,button,issue){
+  const key=`${kind}:${id}`;
+  if(securityActionsInFlight.has(key))return;
+  const history=!!systemPageState.securityHistory[systemPageState.tab];
+  if(history&&!confirm('إعادة عرض أو إصدار الرمز قد يغير الرمز السابق حسب إعدادات الخادم. هل تريد المتابعة؟'))return;
+  securityActionsInFlight.add(key);button.disabled=true;
+  try{await verifySecurityAction(kind,id,history);await issue(id);}
+  catch(e){alert('تعذر إصدار الرمز: '+securityActionError(e));}
+  finally{await loadAdminNotifications();if(['pin-customers','pin-partners','phone-verification'].includes(systemPageState.tab))renderSystemTab();securityActionsInFlight.delete(key);button.disabled=false;}
+}
 async function issuePinRecoveryCode(requestId){
   const request=(systemPageState.pinResets||[]).find(r=>String(r.id)===String(requestId))||{};
   const phone=String(request.phone_e164||request.phone||request.phone_number||request.mobile||'').trim();
   const role=String(request.account_role||'customer');
   const {data,error}=await supabase.rpc('admin_issue_phone_pin_reset_code',{p_request_id:requestId});
-  if(error) throw new Error(error.message+' — تأكد من تشغيل admin_stage27_pin_recovery.sql.');
+  if(error) throw new Error(error.message);
   const row=Array.isArray(data)?data[0]:data;
   if(!row?.recovery_code) throw new Error('لم يرجع الخادم رمز الاسترجاع.');
   const code=String(row.recovery_code);
@@ -3226,26 +3601,27 @@ async function issuePinRecoveryCode(requestId){
 }
 async function rejectPinRecovery(requestId){
   if(!confirm('رفض طلب استرجاع PIN؟')) return;
-  const {error}=await supabase.rpc('admin_reject_phone_pin_reset',{p_request_id:requestId});
-  if(error){alert('تعذر رفض الطلب: '+error.message);return;}
-  await loadSystemData();renderSystemTab();
+  try{await verifySecurityAction('pin',requestId);const {error}=await supabase.rpc('admin_reject_phone_pin_reset',{p_request_id:requestId});if(error)throw Error(error.message);}catch(e){alert('تعذر رفض الطلب: '+securityActionError(e));}
+  await loadAdminNotifications();renderSystemTab();
 }
-function pinResetRowsFor(scope='customer'){
-  let rows=[...(systemPageState.pinResets||[])].sort((a,b)=>new Date(b.requested_at||0)-new Date(a.requested_at||0));
+function pinResetRowsFor(scope='customer',source=systemPageState.pinResets){
+  let rows=[...source].sort((a,b)=>new Date(b.requested_at||0)-new Date(a.requested_at||0));
   if(scope==='customer') return rows.filter(r=>String(r.account_role||'')==='customer');
   rows=rows.filter(r=>['business','driver'].includes(String(r.account_role||'')));
   const f=systemPageState.pinPartnerFilter||'all';
   return f==='all'?rows:rows.filter(r=>String(r.account_role||'')===f);
 }
 function renderPinResetRequests(scope='customer'){
-  if(!systemPageState.pinResetTable) return '<div class="inline-alert warning">طلبات استرجاع PIN غير مفعلة بعد. شغّل admin_stage27_pin_recovery.sql.</div>';
-  const rows=pinResetRowsFor(scope);
-  const open=rows.filter(r=>['pending','issued'].includes(String(r.status||'').toLowerCase()));
+  if(!systemPageState.pinResetTable) return `<div class="inline-alert warning">تعذر تحميل طلبات الاسترجاع: ${escapeHtml(systemPageState.pinResetLoadError||'أعد المحاولة')}</div>`;
+  const tab=scope==='customer'?'pin-customers':'pin-partners';
+  const latest=latestSecurityRequests(systemPageState.pinResets,'pin');
+  const open=pinResetRowsFor(scope,pendingSecurityRequests(systemPageState.pinResets,'pin'));
+  const rows=systemPageState.securityHistory[tab]?pinResetRowsFor(scope,latest.filter(r=>!pendingSecurityRequests([r],'pin').length)):open;
   const isPartners=scope==='partners';
   const partnerFilters=isPartners?`<div class="pin-recovery-filters"><button class="system-tab ${systemPageState.pinPartnerFilter==='all'?'active':''}" data-pin-partner-filter="all">الكل</button><button class="system-tab ${systemPageState.pinPartnerFilter==='business'?'active':''}" data-pin-partner-filter="business">المتاجر</button><button class="system-tab ${systemPageState.pinPartnerFilter==='driver'?'active':''}" data-pin-partner-filter="driver">السائقون</button></div>`:'';
   const title=isPartners?'استرجاع PIN المتاجر والسائقين':'استرجاع PIN العملاء';
   const note=isPartners?'طلبات استرجاع PIN الخاصة بالشركاء. تحقق من صاحب الحساب قبل إصدار الرمز.':'طلبات استرجاع PIN الخاصة بالعملاء فقط. تحقق من صاحب الرقم قبل إصدار الرمز.';
-  return `<section class="pin-recovery-hero"><div><span class="pill">استرجاع الحساب</span><h3>${title}</h3><p>${note} الرمز من 6 أرقام، ويبقى نفسه للحساب لمدة 30 دقيقة من وقت إصداره.</p></div><div class="pin-recovery-kpi"><strong>${fmtNumber(open.length)}</strong><span>طلب مفتوح</span></div></section>${partnerFilters}<section class="panel"><div class="table-wrap"><table class="data-table"><thead><tr><th>النوع</th><th>رقم الهاتف</th><th>الحالة</th><th>وقت الطلب</th><th>انتهاء الرمز</th><th>الإجراء</th></tr></thead><tbody>${rows.length?rows.map(r=>`<tr data-pin-row="${escapeHtml(String(r.id))}"><td data-label="النوع"><span class="tag">${escapeHtml(pinResetRoleLabel(r.account_role))}</span></td><td data-label="رقم الهاتف" dir="ltr"><strong>${escapeHtml(r.phone_e164||'—')}</strong></td><td data-label="الحالة"><span class="status-chip">${escapeHtml(pinResetStatusLabel(r.status))}</span></td><td data-label="وقت الطلب">${fmtDate(r.requested_at||r.updated_at)}</td><td data-label="انتهاء الرمز">${r.code_expires_at?fmtDate(r.code_expires_at):'—'}</td><td data-label="الإجراء">${['pending','issued'].includes(String(r.status||'').toLowerCase())?`<div class="inline-actions"><button class="primary-btn tiny" data-pin-issue="${escapeHtml(String(r.id))}">${r.status==='issued'?'عرض نفس الرمز':'إصدار رمز'}</button><button class="secondary-btn tiny" data-pin-reject="${escapeHtml(String(r.id))}">رفض</button></div>`:'—'}</td></tr>`).join(''):`<tr><td colspan="6" class="muted-cell">لا توجد طلبات استرجاع PIN في هذه الصفحة.</td></tr>`}</tbody></table></div></section>`;
+  return `<div class="pin-recovery-filters"><button type="button" class="system-tab ${scope==='customer'?'active':''}" data-system-tab="pin-customers">العملاء</button><button type="button" class="system-tab ${scope==='partners'?'active':''}" data-system-tab="pin-partners">الشركاء</button></div>${securityHistoryToolbar(tab,systemPageState.pinResetLoadError)}<section class="pin-recovery-hero"><div><span class="pill">استرجاع الحساب</span><h3>${title}</h3><p>${note} الرمز من 6 أرقام، ويبقى نفسه للحساب لمدة 30 دقيقة من وقت إصداره.</p></div><div class="pin-recovery-kpi"><strong>${fmtNumber(open.length)}</strong><span>بانتظار إصدار الرمز</span></div></section>${partnerFilters}<section class="panel"><div class="table-wrap"><table class="data-table"><thead><tr><th>النوع</th><th>رقم الهاتف</th><th>الحالة</th><th>وقت الطلب</th><th>انتهاء الرمز</th><th>الإجراء</th></tr></thead><tbody>${rows.length?rows.map(r=>`<tr data-pin-row="${escapeHtml(String(r.id))}"><td data-label="النوع"><span class="tag">${escapeHtml(pinResetRoleLabel(r.account_role))}</span></td><td data-label="رقم الهاتف" dir="ltr"><strong>${escapeHtml(r.phone_e164||'—')}</strong></td><td data-label="الحالة"><span class="status-chip">${escapeHtml(pinResetStatusLabel(r.status))}</span></td><td data-label="وقت الطلب">${fmtDate(r.requested_at||r.updated_at)}</td><td data-label="انتهاء الرمز">${r.code_expires_at?fmtDate(r.code_expires_at):'—'}</td><td data-label="الإجراء">${['pending','issued'].includes(String(r.status||'').toLowerCase())?`<div class="inline-actions"><button class="primary-btn tiny" data-pin-issue="${escapeHtml(String(r.id))}">${r.status==='issued'?'عرض / إعادة إرسال الرمز':'إصدار رمز'}</button>${r.status==='pending'?`<button class="secondary-btn tiny" data-pin-reject="${escapeHtml(String(r.id))}">رفض</button>`:''}</div>`:'—'}</td></tr>`).join(''):`<tr><td colspan="6" class="muted-cell">لا توجد طلبات استرجاع PIN في هذه الصفحة.</td></tr>`}</tbody></table></div></section>`;
 }
 function focusPendingPinReset(){
   if(pendingAdminNavigationTarget?.type!=='pin_reset' || !pendingAdminNavigationTarget.id) return;
@@ -3257,7 +3633,7 @@ function focusPendingPinReset(){
     renderSystemTab();
     return;
   }
-  if(!row) return;
+  if(!row){pendingAdminNavigationTarget=null;return;}
   pendingAdminNavigationTarget=null;
   row.classList.add('pin-reset-focus');
   row.scrollIntoView({behavior:'smooth',block:'center'});
@@ -3266,19 +3642,21 @@ function focusPendingPinReset(){
   setTimeout(()=>{row.classList.remove('pin-reset-focus');issue?.classList.remove('notification-target-action');},6000);
 }
 function wirePinRecovery(scope='customer'){
-  document.querySelectorAll('[data-pin-issue]').forEach(b=>b.addEventListener('click',async()=>{try{await issuePinRecoveryCode(b.dataset.pinIssue);await loadSystemData();renderSystemTab();}catch(e){alert('تعذر إصدار الرمز: '+e.message);}}));
+  wireSecurityHistory(scope==='customer'?'pin-customers':'pin-partners');
+  document.querySelectorAll('#systemTabContent [data-system-tab]').forEach(b=>b.addEventListener('click',()=>openSystemSection(b.dataset.systemTab)));
+  document.querySelectorAll('[data-pin-issue]').forEach(b=>b.addEventListener('click',()=>runSecurityIssue('pin',b.dataset.pinIssue,b,issuePinRecoveryCode)));
   document.querySelectorAll('[data-pin-reject]').forEach(b=>b.addEventListener('click',()=>rejectPinRecovery(b.dataset.pinReject)));
   document.querySelectorAll('[data-pin-partner-filter]').forEach(b=>b.addEventListener('click',()=>{systemPageState.pinPartnerFilter=b.dataset.pinPartnerFilter||'all';renderSystemTab();}));
   setTimeout(focusPendingPinReset,60);
 }
 
 function renderSystemSupport() {
-  const storeWarning = systemPageState.stores.length ? '' : `<div class="inline-alert warning">لم يتم تحميل أي متجر. اضغط تحديث البيانات بعد التأكد من تشغيل SQL الخاص بهذه النسخة.</div>`;
+  const storeWarning = (supportUnreadState.error ? `<div class="inline-alert warning">تعذر تحديث عداد رسائل الدعم. المحادثات تبقى متاحة.</div>` : '')+(systemPageState.supportListError?`<div class="inline-alert warning">تعذر تحديث بعض محادثات الدعم؛ تعرض آخر بيانات متاحة.</div>`:'');
   if (!systemPageState.supportTable && !systemPageState.partnerSupportTable) return `<section class="empty-state compact-empty"><h3>جداول الدعم غير متاحة</h3></section>`;
   const customerRows=(systemPageState.support||[]).map(r=>({...r,__source:'customer',__actor:'العميل'}));
   const partnerRows=(systemPageState.partnerSupport||[]).map(r=>({...r,__source:'partner',__actor:supportActorLabel(pick(r,['partner_type','role','sender_role','type'],'partner'),'متجر / سائق')}));
-  const rows=[...customerRows,...partnerRows].sort((a,b)=>new Date(pick(b,['updated_at','created_at'],0))-new Date(pick(a,['updated_at','created_at'],0)));
-  return `${storeWarning}<div class="system-section-head"><div><h3>الدعم والشكاوى</h3><p>رسائل العميل والمتجر والسائق في مكان واحد، مع إمكانية الرد من لوحة الإدارة.</p></div><span class="tag">${fmtNumber(rows.length)} محادثة</span></div><div class="table-wrap"><table class="data-table"><thead><tr><th>المصدر</th><th>الموضوع</th><th>الحساب</th><th>الحالة</th><th>آخر تحديث</th><th>الإجراء</th></tr></thead><tbody>${rows.length ? rows.map((r)=>`<tr><td><span class="tag">${escapeHtml(r.__actor)}</span></td><td>${escapeHtml(pick(r,['subject_ar','subject','title'],'بدون موضوع'))}</td><td>${escapeHtml(systemShort(pick(r,['customer_id','user_id','partner_id','owner_id','driver_id'],'—')))}</td><td>${escapeHtml(pick(r,['status','state'],'مفتوح'))}</td><td>${fmtDate(pick(r,['updated_at','created_at'],null))}</td><td><button class="secondary-btn tiny" data-support-source="${r.__source}" data-support-open="${escapeHtml(String(r.id||''))}">فتح والرد</button></td></tr>`).join('') : `<tr><td colspan="6" class="muted-cell">لا توجد محادثات دعم حاليًا.</td></tr>`}</tbody></table></div>`;
+  const rows=[...customerRows,...partnerRows].sort((a,b)=>Number(supportUnreadCount(b.__source,b.id)>0)-Number(supportUnreadCount(a.__source,a.id)>0)||new Date(pick(b,['updated_at','created_at'],0))-new Date(pick(a,['updated_at','created_at'],0)));
+  return `${storeWarning}<div class="system-section-head support-section-head"><div><h3>الدعم والشكاوى</h3><p>رسائل العميل والمتجر والسائق في مكان واحد، مع إمكانية الرد من لوحة الإدارة.</p></div><span class="tag">${fmtNumber(rows.length)} محادثة · ${supportUnreadState.error?'العداد غير متاح':fmtNumber(supportUnreadState.count)+' رسالة غير مقروءة'}</span></div><div class="table-wrap"><table class="data-table"><thead><tr><th>المصدر</th><th>الموضوع</th><th>الحساب</th><th>الحالة</th><th>آخر تحديث</th><th>الإجراء</th></tr></thead><tbody>${rows.length ? rows.map((r)=>`<tr><td><span class="tag">${escapeHtml(r.__actor)}</span></td><td>${escapeHtml(pick(r,['subject_ar','subject','title'],'بدون موضوع'))}${supportUnreadCount(r.__source,r.id)?` <span class="support-new-tag">${fmtNumber(supportUnreadCount(r.__source,r.id))} جديدة</span>`:''}</td><td>${escapeHtml(systemShort(pick(r,['customer_id','user_id','partner_id','owner_id','driver_id'],'—')))}</td><td>${escapeHtml(pick(r,['status','state'],'مفتوح'))}</td><td>${fmtDate(pick(r,['updated_at','created_at'],null))}</td><td><button class="secondary-btn tiny" data-support-source="${r.__source}" data-support-open="${escapeHtml(String(r.id||''))}">فتح والرد</button></td></tr>`).join('') : `<tr><td colspan="6" class="muted-cell">لا توجد محادثات دعم حاليًا.</td></tr>`}</tbody></table></div>`;
 }
 function wireSystemSupport(){document.querySelectorAll('[data-support-open]').forEach(b=>b.addEventListener('click',()=>openSupportConversation(b.dataset.supportOpen,b.dataset.supportSource||'')));}
 function renderSystemSettings() {
@@ -3409,9 +3787,11 @@ function renderSystemAudit() {
 
 // Phone verification is separate from PIN recovery: distinct requests, codes and RPCs.
 function renderCustomerPhoneVerifications(){
-  if(!systemPageState.phoneVerificationTable) return '<div class="inline-alert warning">تعذر قراءة جدول تأكيد الأرقام.</div>';
-  const rows=[...systemPageState.phoneVerifications].sort((a,b)=>((a.status==='pending'?0:a.status==='issued'?1:2)-(b.status==='pending'?0:b.status==='issued'?1:2)) || (new Date(b.requested_at||0)-new Date(a.requested_at||0)));
-  return `${systemPageState.phoneVerificationLoadError?`<div class="inline-alert warning">تعذر تحميل بعض طلبات التأكيد: ${escapeHtml(systemPageState.phoneVerificationLoadError)}</div>`:''}<section class="pin-recovery-hero"><div><span class="pill">حماية الحسابات</span><h3>تأكيد أرقام العملاء</h3><p>الرمز خاص بتأكيد الهاتف ولا يصلح لاسترجاع PIN. تأكد من صاحب الرقم قبل الإرسال.</p></div><span class="tag">${rows.filter(r=>['pending','issued'].includes(r.status)).length} طلب مفتوح</span></section><div class="table-wrap"><table class="data-table"><thead><tr><th>الهاتف</th><th>الحالة</th><th>الطلب</th><th>الإجراء</th></tr></thead><tbody>${rows.length?rows.map(r=>`<tr data-phone-verify-row="${escapeHtml(String(r.id))}"><td dir="ltr">${escapeHtml(r.phone_e164||'—')}</td><td>${escapeHtml(pinResetStatusLabel(r.status))}</td><td>${fmtDate(r.requested_at)}</td><td>${['pending','issued'].includes(r.status)?`<button class="primary-btn tiny" data-phone-verify-issue="${escapeHtml(String(r.id))}">عرض / إرسال رمز واتساب</button>`:'—'}</td></tr>`).join(''):'<tr><td colspan="4">لا توجد طلبات حالياً.</td></tr>'}</tbody></table></div>`;
+  if(!systemPageState.phoneVerificationTable) return `<div class="inline-alert warning">تعذر قراءة طلبات التأكيد: ${escapeHtml(systemPageState.phoneVerificationLoadError||'أعد المحاولة')}</div>`;
+  const tab='phone-verification';
+  const open=pendingSecurityRequests(systemPageState.phoneVerifications,'phone');
+  const rows=systemPageState.securityHistory[tab]?latestSecurityRequests(systemPageState.phoneVerifications,'phone').filter(r=>!pendingSecurityRequests([r],'phone').length):open;
+  return `${securityHistoryToolbar(tab,systemPageState.phoneVerificationLoadError)}<section class="pin-recovery-hero"><div><span class="pill">حماية الحسابات</span><h3>تأكيد أرقام العملاء</h3><p>الرمز خاص بتأكيد الهاتف ولا يصلح لاسترجاع PIN. تأكد من صاحب الرقم قبل الإرسال.</p></div><span class="tag">${open.length} بانتظار إصدار الرمز</span></section><div class="table-wrap"><table class="data-table"><thead><tr><th>الهاتف</th><th>الحالة</th><th>الطلب</th><th>الإجراء</th></tr></thead><tbody>${rows.length?rows.map(r=>`<tr data-phone-verify-row="${escapeHtml(String(r.id))}"><td dir="ltr">${escapeHtml(r.phone_e164||'—')}</td><td>${escapeHtml(pinResetStatusLabel(r.status))}</td><td>${fmtDate(r.requested_at)}</td><td>${['pending','issued'].includes(r.status)?`<button class="primary-btn tiny" data-phone-verify-issue="${escapeHtml(String(r.id))}">${r.status==='issued'?'عرض / إعادة إرسال الرمز':'إصدار رمز واتساب'}</button>`:'—'}</td></tr>`).join(''):'<tr><td colspan="4">لا توجد طلبات حالياً.</td></tr>'}</tbody></table></div>`;
 }
 async function issueCustomerPhoneVerification(requestId){
   const request=systemPageState.phoneVerifications.find(r=>String(r.id)===String(requestId));
@@ -3434,7 +3814,7 @@ function focusPendingPhoneVerification(){
   if(pendingAdminNavigationTarget?.type!=='phone_verification' || !pendingAdminNavigationTarget.id) return;
   const id=String(pendingAdminNavigationTarget.id);
   const row=document.querySelector(`[data-phone-verify-row="${CSS.escape(id)}"]`);
-  if(!row) return;
+  if(!row){pendingAdminNavigationTarget=null;return;}
   pendingAdminNavigationTarget=null;
   row.classList.add('pin-reset-focus');
   row.scrollIntoView({behavior:'smooth',block:'center'});
@@ -3443,9 +3823,10 @@ function focusPendingPhoneVerification(){
   setTimeout(()=>{row.classList.remove('pin-reset-focus');issue?.classList.remove('notification-target-action');},6000);
 }
 function wireCustomerPhoneVerifications(){
+  wireSecurityHistory('phone-verification');
   setTimeout(focusPendingPhoneVerification,60);
   document.querySelectorAll('[data-phone-verify-issue]').forEach(b=>b.addEventListener('click',async()=>{
-    b.disabled=true;try{await issueCustomerPhoneVerification(b.dataset.phoneVerifyIssue);await loadSystemSecurityRequests('phone-verification');renderSystemTab();}catch(e){alert('تعذر إصدار الرمز: '+e.message);}finally{b.disabled=false;}
+    await runSecurityIssue('phone',b.dataset.phoneVerifyIssue,b,issueCustomerPhoneVerification);
   }));
 }
 
@@ -3608,35 +3989,40 @@ function renderSystemTab() {
   else if (tab==='audit') host.innerHTML=renderSystemAudit();
   else { host.innerHTML=renderSystemOverview(); wireSystemOverview(); }
 }
-function wireSystemTabs() {
-  document.querySelectorAll('[data-system-tab]').forEach(button=>button.addEventListener('click',async()=>{
-    const tab=button.dataset.systemTab;
-    systemPageState.tab=tab;
-    document.querySelectorAll('[data-system-tab]').forEach(x=>x.classList.toggle('active',x===button));
-    const host=document.getElementById('systemTabContent');
-    if(['phone-verification','pin-customers','pin-partners'].includes(tab)){
-      if(host) host.innerHTML='<div class="loading-panel">جارٍ تحميل الطلبات...</div>';
-      await loadSystemSecurityRequests(tab);
-    } else if(!systemPageState._fullDataLoaded){
-      if(host) host.innerHTML='<div class="loading-panel">جارٍ تحميل البيانات...</div>';
-      await loadSystemData(); systemPageState._fullDataLoaded=true;
-    }
-    if(systemPageState.tab===tab) renderSystemTab();
-  }));
+function openSystemSection(tab){
+  systemPageState.securityHistory[tab]=false;
+  systemPageState.tab=tab;
+  renderSystemPage(false);
 }
-async function renderSystemPage() {
+function wireSystemTabs(){
+  document.querySelectorAll('[data-system-tab]').forEach(button=>button.addEventListener('click',()=>openSystemSection(button.dataset.systemTab)));
+}
+async function renderSystemPage(forceRefresh=true) {
+  const isCurrent=beginAdminPageRead('system');
   const content=document.getElementById('content');
-  content.innerHTML=`<section class="loading-panel"><div class="spinner"></div><h2>جارٍ تحميل إدارة النظام...</h2><p>تجهيز أدوات إدارة المنصة...</p></section>`;
+  const tab=systemPageState.tab;
+  const group=SYSTEM_GROUPS.find(g=>g.id===tab);
+  if(tab==='home'||group){renderSystemDirectory(group);return;}
+  const parent=systemToolGroup(tab);
+  if(!parent){systemPageState.tab='home';renderSystemDirectory();return;}
+  const header=systemSectionHeader(systemToolTitle(tab),'',parent.id,parent.title);
+  content.innerHTML=`<div class="admin-hub">${header}<section class="loading-panel"><div class="spinner"></div><h2>جارٍ تحميل البيانات...</h2></section></div>`;
+  wireSystemTabs();
   try {
-    const securityTab=['phone-verification','pin-customers','pin-partners'].includes(systemPageState.tab);
-    if(securityTab) await loadSystemSecurityRequests(systemPageState.tab);
-    else { await loadSystemData(); systemPageState._fullDataLoaded=true; await startSystemSupportRealtime(); }
-    content.innerHTML=`<section class="dashboard-hero"><div><span class="pill">لوحة الإدارة</span><h2>إدارة النظام</h2><p>إدارة واضحة للأقسام والعروض والدعم والإعدادات، مع إبقاء الأدوات المتقدمة عند الحاجة.</p></div><button id="refreshSystem" class="secondary-btn">↻ تحديث البيانات</button></section><section class="system-tabs">${SYSTEM_TABS.map(([id,label])=>`<button class="system-tab ${systemPageState.tab===id?'active':''}" data-system-tab="${id}">${label}</button>`).join('')}</section><section class="panel system-tab-panel" id="systemTabContent"></section>`;
+    const securityTab=['phone-verification','pin-customers','pin-partners'].includes(tab);
+    if(securityTab) await loadSystemSecurityRequests(tab);
+    else if(tab==='support')await Promise.all([loadSupportOnly(),refreshSupportUnread()]);
+    else await loadSystemData(tab);
+    if(!isCurrent())return;
+    content.innerHTML=`<div class="admin-hub">${header}<div class="admin-hub-toolbar"><button id="refreshSystem" type="button" class="admin-hub-back">${adminNavIcon('refresh')} تحديث البيانات</button></div><section class="panel system-tab-panel" id="systemTabContent"></section></div>`;
     wireSystemTabs();
     document.getElementById('refreshSystem')?.addEventListener('click',renderSystemPage);
     renderSystemTab();
+    if(tab==='support' && pendingAdminNavigationTarget?.type==='support_message'){const target=pendingAdminNavigationTarget;pendingAdminNavigationTarget=null;await openSupportConversation(target.id,target.source);}
   } catch (e) {
-    content.innerHTML=`<section class="empty-state"><div class="empty-icon">⚙</div><span class="pill">إدارة هلا طلب</span><h2>تعذر تحميل إدارة النظام</h2><p>${escapeHtml(e && e.message ? e.message : String(e))}</p></section>`;
+    if(!isCurrent())return;
+    content.innerHTML=`<div class="admin-hub">${header}<section class="panel"><h2>تعذر تحميل البيانات</h2><p>${escapeHtml(e && e.message ? e.message : String(e))}</p><button type="button" id="refreshSystem" class="secondary-btn">إعادة المحاولة</button></section></div>`;
+    wireSystemTabs();document.getElementById('refreshSystem')?.addEventListener('click',renderSystemPage);
   }
 }
 
@@ -3907,8 +4293,9 @@ function renderRealtimeMonitorPage(){
 function wireDashboard() {
   const sidebar=document.getElementById('sidebar'), overlay=document.getElementById('sidebarOverlay'); const close=()=>{sidebar.classList.remove('open');overlay.classList.remove('show');};
   document.getElementById('menuBtn')?.addEventListener('click',()=>{sidebar.classList.toggle('open');overlay.classList.toggle('show');}); overlay.addEventListener('click',close);
-  document.querySelectorAll('.nav-item[data-page]').forEach(btn=>btn.addEventListener('click',()=>{++adminPageReadGeneration;stopRealtimeMonitorAutoRefresh();document.querySelectorAll('.nav-item[data-page]').forEach(x=>x.classList.remove('active'));btn.classList.add('active');const label=btn.textContent.trim();document.getElementById('pageTitle').textContent=label;btn.dataset.page==='dashboard'?renderStageTwoDashboard():btn.dataset.page==='orders'?renderOrdersPage():btn.dataset.page==='stores'?renderStoresPage():btn.dataset.page==='zones'?renderZoneBoundaryEditor():btn.dataset.page==='drivers'?renderDriversPage():btn.dataset.page==='users'?renderUsersPage():btn.dataset.page==='reports'?renderReportsPage():btn.dataset.page==='monitor'?renderRealtimeMonitorPage():btn.dataset.page==='system'?renderSystemPage():btn.dataset.page==='settings'?renderSecurityPage():renderPlaceholder(btn.dataset.page,label);close();}));
+  document.querySelectorAll('.nav-item[data-page]').forEach(btn=>btn.addEventListener('click',()=>{++adminPageReadGeneration;stopRealtimeMonitorAutoRefresh();stopOrdersAutoRefresh();document.querySelectorAll('.nav-item[data-page]').forEach(x=>x.classList.remove('active'));btn.classList.add('active');if(btn.dataset.page==='system')systemPageState.tab=btn.dataset.systemTarget||'home';const label=btn.textContent.trim();document.getElementById('pageTitle').textContent=label;btn.dataset.page==='orders'?renderOrdersPage():btn.dataset.page==='stores'?renderStoresPage():btn.dataset.page==='zones'?renderZoneBoundaryEditor():btn.dataset.page==='drivers'?renderDriversPage():btn.dataset.page==='users'?renderUsersPage():btn.dataset.page==='reports'?renderReportsPage():btn.dataset.page==='monitor'?renderRealtimeMonitorPage():btn.dataset.page==='system'?renderSystemPage():btn.dataset.page==='settings'?renderSecurityPage():renderPlaceholder(btn.dataset.page,label);close();}));
   document.getElementById('logoutBtn').addEventListener('click',async()=>{
+    stopOrdersAutoRefresh();
     try{ await deactivateCurrentPushDevice(); }catch(_){}
     await supabase.auth.signOut();
     renderLogin();

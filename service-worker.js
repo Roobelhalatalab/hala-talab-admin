@@ -1,13 +1,13 @@
 importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
 
-const CACHE_NAME = 'hala-talab-admin-v78-pickup-12h-qa';
+const CACHE_NAME = 'hala-talab-admin-v85-device-push-note7';
 const BASE = '/hala-talab-admin/';
 const APP_SHELL = [
   BASE,
   BASE + 'index.html',
   BASE + 'manifest.webmanifest',
-  BASE + 'styles.css?v=67.0',
-  BASE + 'app.js?v=78-pickup-12h-qa',
+  BASE + 'styles.css?v=71-device-push-note7',
+  BASE + 'app.js?v=85-device-push-note7',
   BASE + 'teaser-ads.html',
   BASE + 'teaser-ads.js?v=2',
   BASE + 'customer-campaigns.html',
