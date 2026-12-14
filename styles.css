@@ -1170,3 +1170,7 @@ body{overflow-x:hidden;}
 
 /* R31 unified driver management */
 .r31-store-choices{display:grid;gap:6px;max-height:300px;overflow:auto;padding:10px;border:1px solid #e5e7eb;border-radius:12px;margin:10px 0 16px}.r31-store-choices label[hidden]{display:none!important}.r31-store-choices .dc-check{padding:7px;min-height:36px}.dv2-detail #dcPrivateStore{width:100%;margin:8px 0 16px}.dv2-detail .dv2-hero-actions{margin:16px 0}
+
+/* R33: explicit driver edit / cancel */
+#dcEditFields[hidden],#dcEdit[hidden]{display:none!important;}
+#dcEditFields{margin-top:1rem;}
