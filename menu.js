@@ -473,10 +473,14 @@ function openCategory(categoryId){
 
 function productRatingsFor(product){ const id=rowId(product); return state.productRatings.filter((r)=>String(pick(r,['product_id'],'')||'')===String(id)); }
 function renderProduct(product){
-  const image=productImage(product),available=productAvailable(product),name=productName(product),avg=ratingAverage(productRatingsFor(product));
+  const image=productImage(product),available=productAvailable(product),rawName=productName(product),avg=ratingAverage(productRatingsFor(product));
+  const suffix=' [0.5 كغم]';
+  const half=product.unit==='pack' && product.size_label==='نصف كيلو' && Number(product.weight_value)===0.5 && product.weight_unit==='kg' && Number(product.min_quantity)===1 && Number(product.quantity_step)===1 && rawName.endsWith(suffix);
+  const name=half?rawName.slice(0,-suffix.length):rawName;
+  const rawPrice=productPrice(product), displayPrice=half && rawPrice!=null ? Number(rawPrice)*2 : rawPrice;
   return `<article class="product-card" data-product-card data-search="${escapeHtml(`${name} ${productDescription(product)}`.toLowerCase())}">
     <div class="product-media ${image?'':'no-image'}">${image?`<img src="${escapeHtml(image)}" alt="${escapeHtml(name)}" loading="lazy" decoding="async">`:'🍽️'}${available?'':`<span class="availability-badge off">غير متوفر</span>`}</div>
-    <div class="product-body"><div class="product-head"><h3>${escapeHtml(name)}</h3><strong class="product-price">${money(productPrice(product))}${product.unit==='pack' && product.size_label==='نصف كيلو' && Number(product.weight_value)===0.5 && product.weight_unit==='kg' && name.endsWith(' [0.5 كغم]') ? ' / 0.5 كغم' : ''}</strong></div>${productDescription(product)?`<p class="product-desc">${escapeHtml(productDescription(product))}</p>`:''}<div class="product-rating-row"><span>${starsText(avg.avg)} <small>(${avg.count})</small></span><button type="button" class="rate-link" data-rate-product="${escapeHtml(rowId(product))}">قيّم الوجبة</button></div></div>
+    <div class="product-body"><div class="product-head"><h3>${escapeHtml(name)}</h3><strong class="product-price">${money(displayPrice)}${half ? ' / 1 كغم' : ''}</strong></div>${productDescription(product)?`<p class="product-desc">${escapeHtml(productDescription(product))}</p>`:''}<div class="product-rating-row"><span>${starsText(avg.avg)} <small>(${avg.count})</small></span><button type="button" class="rate-link" data-rate-product="${escapeHtml(rowId(product))}">قيّم الوجبة</button></div></div>
   </article>`;
 }
 function filterProducts(value){ const q=text(value).toLowerCase(); document.querySelectorAll('[data-product-card]').forEach((card)=>{card.hidden=!!q&&!card.dataset.search.includes(q);}); }
