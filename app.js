@@ -1,9 +1,9 @@
-import { openDriverOperations } from './driver-operations-v2.js?v=5-r34';
+import { openDriverOperations } from './driver-operations-v2.js?v=6-r35';
 window.__halaBooted = true;
 import { supabase, isSupabaseConfigured, checkAdminAccess } from './supabase.js';
 import { APP_CONFIG } from './config.js';
-import { openDriverConfiguration } from './driver-config-v2.js?v=5-r34';
-import { openDriverReports } from './driver-reports-v2.js?v=5-r34';
+import { openDriverConfiguration } from './driver-config-v2.js?v=6-r35';
+import { openDriverReports } from './driver-reports-v2.js?v=6-r35';
 
 const app = document.getElementById('app');
 const ADMIN_PUSH_FUNCTION_URL = `${APP_CONFIG.supabaseUrl}/functions/v1/admin-onesignal-push`;
