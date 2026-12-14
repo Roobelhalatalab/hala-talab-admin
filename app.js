@@ -1,9 +1,9 @@
-import { openDriverOperations } from './driver-operations-v2.js?v=1-r29';
+import { openDriverOperations } from './driver-operations-v2.js?v=2-r31';
 window.__halaBooted = true;
 import { supabase, isSupabaseConfigured, checkAdminAccess } from './supabase.js';
 import { APP_CONFIG } from './config.js';
-import { openDriverConfiguration } from './driver-config-v2.js?v=1-r28';
-import { openDriverReports } from './driver-reports-v2.js?v=1-r27';
+import { openDriverConfiguration } from './driver-config-v2.js?v=2-r31';
+import { openDriverReports } from './driver-reports-v2.js?v=2-r31';
 
 const app = document.getElementById('app');
 const ADMIN_PUSH_FUNCTION_URL = `${APP_CONFIG.supabaseUrl}/functions/v1/admin-onesignal-push`;
@@ -841,8 +841,7 @@ function consumePendingAdminTarget(page){
       const row=storesPageState.rows.find(r=>String(r.id)===String(target.id));
       if(row) openStoreDetails(row);
     } else if(page==='drivers'){
-      const row=driversPageState.rows.find(r=>String(r.id)===String(target.id));
-      if(row) openDriverDetails(row);
+      pendingAdminNavigationTarget=target;renderDriversPage();
     } else if(page==='users'){
       const row=usersPageState.rows.find(r=>String(r.user_id)===String(target.id));
       if(row) openUserDetails(row);
@@ -2006,15 +2005,15 @@ ${expected}`,'') ?? '';
   return true;
 }
 async function saveDriverReview(row){const status=document.getElementById('driverReviewStatus')?.value||'pending';const notes=document.getElementById('driverReviewNotes')?.value?.trim()||'';const btn=document.getElementById('saveDriverReview'),box=document.getElementById('driverReviewMessage');btn.disabled=true;btn.textContent='جارٍ الحفظ...';box.innerHTML='';const {data:{user}}=await supabase.auth.getUser();const payload={driver_id:row.id,review_status:status,notes,reviewed_by:user?.id||null,reviewed_at:new Date().toISOString()};const {data,error}=await supabase.from('admin_driver_reviews').upsert(payload,{onConflict:'driver_id'}).select().maybeSingle();btn.disabled=false;btn.textContent='حفظ المراجعة';if(error){box.innerHTML=`<div class="alert error">تعذر حفظ المراجعة: ${escapeHtml(error.message)}. شغّل ملف admin_stage5_rls.sql مرة واحدة.</div>`;return;}driversPageState.reviews.set(String(row.id),data||payload);box.innerHTML='<div class="alert success">تم حفظ مراجعة السائق بنجاح.</div>';applyDriversFilters();}
-async function renderDriversPage(){if(document.querySelector('.nav-item[data-page].active')?.dataset.page!=='drivers')return;const isCurrent=beginAdminPageRead('drivers');const content=document.getElementById('content');content.innerHTML=`<section class="loading-panel"><div class="spinner"></div><h2>جارٍ تحميل السائقين...</h2><p>يتم تجهيز السائقين وحالات المراجعة.</p></section>`;const d=await loadDriversAdminData();if(!isCurrent())return;if(!d.ok){content.innerHTML=`<section class="empty-state"><div class="empty-icon">🚚</div><span class="pill">إدارة هلا طلب</span><h2>تعذر قراءة بيانات السائقين</h2><p>${escapeHtml(d.error||'خطأ غير معروف')}</p><p>تحقق من سبب الخطأ قبل تعديل أي صلاحية، ثم أعد المحاولة.</p></section>`;return;}driversPageState.rows=d.rows;driversPageState.filtered=d.rows;driversPageState.orders=d.orders;driversPageState.profiles=new Map(d.profiles.map(p=>[String(p.id),p]));driversPageState.reviews=new Map(d.reviews.map(r=>[String(r.driver_id),r]));driversPageState.controls=new Map((d.controls||[]).map(r=>[String(r.user_id),r]));driversPageState.documents=d.documents;driversPageState.assignments=new Map((d.assignments||[]).map(r=>[String(r.driver_id),r]));driversPageState.stores=new Map((d.stores||[]).map(r=>[String(r.id),r]));
-  const reviewCounts={pending:0,approved:0,rejected:0,suspended:0};const accessCounts={active:0,suspended:0,blocked:0,monitor:0};d.rows.forEach(r=>{const rv=driverReviewFor(r.id).review_status||'pending';if(reviewCounts[rv]!==undefined)reviewCounts[rv]++;const av=String(driverControlFor(r.id).access_status||'active');if(accessCounts[av]!==undefined)accessCounts[av]++;});
-  content.innerHTML=`<section class="dashboard-hero"><div><span class="pill">إدارة يومية</span><h2>السائقون</h2><p>تابع السائقين، آخر نشاط، عدد التوصيلات، المستندات وحالة المراجعة من شاشة واحدة واضحة.</p></div><div class="dv2-hero-actions"><button id="openDriverConfigV2" class="primary-btn">إدارة سائقي هلا طلب والمتاجر</button><button id="openDriverOperationsV2" class="primary-btn">المتابعة والحسابات والتسويات</button><button id="openDriverReportsV2" class="primary-btn">تقارير السائقين حسب المنطقة</button><button id="refreshDrivers" class="secondary-btn">↻ تحديث السائقين</button></div></section>
-  <section class="store-summary-grid">${actionMetricCard('إجمالي السائقين',fmtNumber(d.rows.length),'كل حسابات السائقين','🚚','drivers-access','all')}${actionMetricCard('نشطون',fmtNumber(accessCounts.active),'مسموح لهم باستلام الطلبات','✅','drivers-access','active')}${actionMetricCard('موقوفون مؤقتًا',fmtNumber(accessCounts.suspended),'موقوفون إداريًا وقابلون للإرجاع','⏸️','drivers-access','suspended')}${actionMetricCard('موقوفون نهائيًا',fmtNumber(accessCounts.blocked),'محظورون من التشغيل حتى إعادة فتحهم','⛔','drivers-access','blocked')}</section>
-  <section class="stores-toolbar"><label class="search-box">🔎<input id="driversSearch" type="search" placeholder="ابحث باسم السائق، الهاتف، البريد..." /></label><select id="driversReviewFilter"><option value="all">كل حالات المراجعة</option>${DRIVER_REVIEW_OPTIONS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select><select id="driversAccessFilter"><option value="all">كل حالات الحساب</option><option value="active">نشط</option><option value="suspended">موقوف مؤقتًا</option><option value="blocked">موقوف نهائيًا</option><option value="monitor">تحت المتابعة</option></select><span id="driversResultCount" class="tag">${fmtNumber(d.rows.length)} سائق</span></section>
-  <article class="panel stores-panel"><div class="table-wrap"><table class="data-table drivers-table"><thead><tr><th>السائق</th><th>نوع التوصيل / المتجر</th><th>الطلبات</th><th>الوثائق</th><th>آخر نشاط</th><th>حالة الحساب</th><th>المراجعة</th><th></th></tr></thead><tbody id="driversTableBody">${renderDriverRows(d.rows)}</tbody></table></div></article>`;
-  document.getElementById('openDriverOperationsV2')?.addEventListener('click',()=>{const current=beginAdminPageRead('drivers');openDriverOperations({root:content,supabase,isCurrent:current,onBack:renderDriversPage,loadSnapshot:loadDriversAdminData});});
-  document.getElementById('openDriverConfigV2')?.addEventListener('click',()=>{const current=beginAdminPageRead('drivers');openDriverConfiguration({root:content,supabase,isCurrent:current,onBack:renderDriversPage});});document.getElementById('openDriverReportsV2')?.addEventListener('click',()=>{const current=beginAdminPageRead('drivers');openDriverReports({root:content,supabase,isCurrent:current,onBack:renderDriversPage});});document.getElementById('refreshDrivers')?.addEventListener('click',renderDriversPage);document.getElementById('driversSearch')?.addEventListener('input',applyDriversFilters);document.getElementById('driversReviewFilter')?.addEventListener('change',applyDriversFilters);document.getElementById('driversAccessFilter')?.addEventListener('change',applyDriversFilters);document.querySelectorAll('[data-metric-action="drivers-access"]').forEach(b=>b.addEventListener('click',()=>{const sel=document.getElementById('driversAccessFilter');if(sel)sel.value=b.dataset.metricValue||'all';applyDriversFilters();document.querySelector('.stores-toolbar')?.scrollIntoView({behavior:'smooth',block:'start'});}));wireDriverRowButtons();consumePendingAdminTarget('drivers');}
-
+async function renderDriversPage(){
+ if(document.querySelector('.nav-item[data-page].active')?.dataset.page!=='drivers')return;
+ const current=beginAdminPageRead('drivers'),content=document.getElementById('content');
+ const target=pendingAdminNavigationTarget?.page==='drivers'?pendingAdminNavigationTarget.id:null;
+ if(target)pendingAdminNavigationTarget=null;
+ openDriverConfiguration({root:content,supabase,isCurrent:current,targetId:target,onBack:renderDriversPage,
+ onOperations:driverId=>openDriverOperations({root:content,supabase,isCurrent:beginAdminPageRead('drivers'),onBack:renderDriversPage,loadSnapshot:loadDriversAdminData,initialDriverId:driverId}),
+ onReports:driverId=>openDriverReports({root:content,supabase,isCurrent:beginAdminPageRead('drivers'),onBack:renderDriversPage,initialDriverId:driverId})});
+}
 
 // إدارة هلا طلب — Users & basic permissions
 const USER_ACCESS_OPTIONS = [

@@ -13,10 +13,10 @@ function typeLabel(v) {return v==='store'?'سائق متجر':v==='hala'?'سائ
 function zoneLabel(v) {return ZONES.find(([id])=>id===v)?.[1]||'غير محدد';}
 function table(head,rows) {return `<div class="table-wrap"><table class="data-table"><thead><tr>${head.map(v=>`<th>${esc(v)}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(row=>`<tr>${row.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${head.length}">لا توجد نتائج لهذه الفترة</td></tr>`}</tbody></table></div>`;}
 function metric(label,value){return `<div class="dv2-metric"><small>${esc(label)}</small><strong>${esc(value)}</strong></div>`;}
-export async function openDriverReports({root,supabase,isCurrent,onBack}) {
+export async function openDriverReports({root,supabase,isCurrent,onBack,initialDriverId}) {
   let rows=[],selected=null,generation=0,offset=0,more=false,rosterGen=0;
   const state={zone:'all',period:'month',anchor:today(),query:''};
-  root.innerHTML=`<section class="dashboard-hero"><div><span class="pill">إدارة السائقين • التقارير</span><h2>تقارير السائقين</h2><p>متابعة أعداد التوصيلات لكل سائق، بما فيها الأرقام المؤرشفة.</p></div><button class="secondary-btn" id="dv2Back">رجوع إلى إدارة السائقين الحالية</button></section>
+  root.innerHTML=`<section class="dashboard-hero"><div><span class="pill">إدارة السائقين • التقارير</span><h2>تقارير السائقين</h2><p>متابعة أعداد التوصيلات لكل سائق، بما فيها الأرقام المؤرشفة.</p></div><button class="secondary-btn" id="dv2Back">رجوع إلى إدارة السائقين</button></section>
   <section class="panel dv2-controls"><div class="dv2-zones" role="group" aria-label="المنطقة الإدارية">${ZONES.map(([v,l])=>`<button type="button" class="secondary-btn" data-dv2-zone="${v}" aria-pressed="${v==='all'}">${l}</button>`).join('')}</div>
   <div class="dv2-fields"><label>بحث في القائمة<input id="dv2Query" type="search" placeholder="اسم السائق أو المتجر"></label><label>الفترة<select id="dv2Period"><option value="day">اليوم / يوم محدد</option><option value="week">الأسبوع</option><option value="month" selected>الشهر</option><option value="year">السنة</option></select></label><label>تاريخ الفترة (توقيت العراق)<input type="date" id="dv2Date" value="${state.anchor}" min="1900-01-01" max="9998-12-31"></label><label>الشهر<select id="dv2Month">${Array.from({length:12},(_,i)=>`<option value="${String(i+1).padStart(2,'0')}" ${i+1===Number(state.anchor.slice(5,7))?'selected':''}>${i+1}</option>`).join('')}</select></label><label>السنة<input type="number" id="dv2Year" min="1900" max="9998" value="${state.anchor.slice(0,4)}"></label><button type="button" class="secondary-btn" id="dv2Now">الفترة الحالية</button></div></section>
   <div class="dv2-layout"><section class="panel dv2-list"><h3>السائقون</h3><div id="dv2Roster" aria-live="polite">جارٍ التحميل…</div><button type="button" id="dv2More" class="secondary-btn" hidden>تحميل المزيد</button></section><section class="panel dv2-detail" id="dv2Report" aria-live="polite"><h3>اختر سائقاً لعرض التقرير</h3></section></div>`;
@@ -39,7 +39,7 @@ export async function openDriverReports({root,supabase,isCurrent,onBack}) {
       const data=await rpc('ht_driver_v2_admin_report_roster',{p_base_zone_id:zone,p_limit:50,p_offset:offset});
       if(!live()||ticket!==rosterGen)return;
       if(!Array.isArray(data))throw Error('صيغة قائمة غير متوقعة');
-      rows.push(...data);offset+=data.length;more=data.length===50;drawList();
+      rows.push(...data);offset+=data.length;more=data.length===50;if(initialDriverId){const found=rows.find(x=>x.driver_id===initialDriverId);if(found){selected=found;initialDriverId=null;loadReport();}}drawList();
     }catch(e){if(live()&&ticket===rosterGen){$('dv2Roster').innerHTML=`<p class="dv2-error">تعذر تحميل السائقين: ${esc(e.message)}</p><button class="secondary-btn" id="dv2Retry">إعادة المحاولة</button>`;$('dv2Retry').onclick=()=>loadRoster(append);}}
     finally{if(live()&&ticket===rosterGen)$('dv2More').disabled=false;}
   }
