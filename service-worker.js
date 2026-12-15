@@ -1,20 +1,20 @@
 importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
 
-const CACHE_NAME = 'hala-talab-admin-v98-unified-drivers-r35';
+const CACHE_NAME = 'hala-talab-admin-v99-counts-drivers-r36';
 const BASE = '/hala-talab-admin/';
 const APP_SHELL = [
   BASE,
   BASE + 'index.html',
   BASE + 'manifest.webmanifest',
   BASE + 'styles.css?v=78-unified-drivers-r35',
-  BASE + 'app.js?v=98-unified-drivers-r35',
+  BASE + 'app.js?v=99-counts-drivers-r36',
   BASE + 'teaser-ads.html',
   BASE + 'teaser-ads.js?v=2',
   BASE + 'customer-campaigns.html',
   BASE + 'customer-campaigns.js?v=5',
-  BASE + 'driver-reports-v2.js?v=6-r35',
-  BASE + 'driver-config-v2.js?v=6-r35',
-  BASE + 'driver-operations-v2.js?v=6-r35',
+  BASE + 'driver-reports-v2.js?v=7-r36',
+  BASE + 'driver-config-v2.js?v=7-r36',
+  BASE + 'driver-operations-v2.js?v=7-r36',
   BASE + 'supabase.js',
   BASE + 'config.js',
   BASE + 'icon-192.png',

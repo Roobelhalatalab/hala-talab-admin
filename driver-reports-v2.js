@@ -7,7 +7,6 @@ const ZONES = [
 ];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num = v => v == null ? 'غير متاح' : Number(v).toLocaleString('ar-IQ');
-const money = v => v == null ? 'غير متاح' : `${num(v)} د.ع`;
 const today = () => new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Baghdad',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 function typeLabel(v) {return v==='store'?'سائق متجر':v==='hala'?'سائق هلا طلب':v||'غير محدد';}
 function zoneLabel(v) {return ZONES.find(([id])=>id===v)?.[1]||'غير محدد';}
@@ -52,11 +51,11 @@ export async function openDriverReports({root,supabase,isCurrent,onBack,initialD
       if(!live()||ticket!==generation)return;
       if(!r||typeof r!=='object')throw Error('صيغة تقرير غير متوقعة');
       const countOk=r.archive_integrity_ok===true;
-      const metrics=[metric('عدد الطلبات الموصلة',countOk?num(r.completed_orders):'يحتاج مراجعة'),metric('من النظام السابق',countOk?num(r.legacy_completed_orders):'يحتاج مراجعة'),metric('من نظام هلا طلب الجديد',num(r.v2_completed_orders)),metric('أجور هلا طلب المستحقة',money(r.v2_gross_delivery_fees_iqd)),metric('صافي المدفوع نقداً',money(r.v2_fee_net_cash_paid_iqd)),metric('المقاصة المسجلة',money(r.v2_fee_offsets_iqd)),metric('المتبقي لأجور هلا طلب',money(r.v2_fee_outstanding_iqd)),metric('زيادة الدفع',money(r.v2_fee_overpaid_iqd))].join('');
-      const daily=(r.days||[]).map(d=>[d.day,d.archive_integrity_ok===true?num(d.completed_orders):'يحتاج مراجعة',money(d.v2_gross_delivery_fees_iqd)]);
-      const monthly=(r.months||[]).map(d=>[String(d.month).slice(0,7),num(d.completed_orders),money(d.v2_gross_delivery_fees_iqd)]);
-      const geo=(r.v2_by_geography||[]).map(g=>[g.area_name||'غير محدد',g.store_name||'غير محدد',g.base_zone_name||'غير محدد',g.store_zone_name||'غير محدد',num(g.completed_orders),money(g.gross_delivery_fees_iqd)]);
-      $('dv2Report').innerHTML=`<h3>${esc(driver.driver_name||'سائق بدون اسم')}</h3><p>من ${esc(r.start_day)} إلى ما قبل ${esc(r.end_day_exclusive)} • توقيت العراق</p>${countOk?'':'<p class="dv2-error">لم ينجح فحص سلامة إجمالي الأرشيف؛ لا نعتمد العدد الكلي.</p>'}<div class="dv2-metrics">${metrics}</div><p class="dv2-note">أجور النظام السابق غير موثقة كمستحقات للسائق؛ الأرقام المالية أعلاه تخص هلا طلب V2 فقط، ولا تعني أن أجر السائق الخاص صفر. التفاصيل الجغرافية القديمة غير متاحة بالكامل.</p><p>طلبات تحتاج مراجعة مالية: ${esc(num(r.v2_unreviewed_orders))} · صافي دفعات أجور مسجلة خلال الفترة: ${esc(money(r.posting_period_net_fee_cash_iqd))}</p><h4>${period==='year'?'الأشهر 1–12':'التفصيل اليومي'}</h4>${table([period==='year'?'الشهر':'اليوم','الموصلة','أجور V2'],period==='year'?monthly:daily)}<h4>وجهات التوصيل والمتاجر (V2)</h4>${table(['الوجهة','المتجر','منطقة السائق','منطقة المتجر','الموصلة','الأجور'],geo)}`;
+      const metrics=[metric('عدد الطلبات الموصلة',countOk?num(r.completed_orders):'يحتاج مراجعة'),metric('من النظام السابق',countOk?num(r.legacy_completed_orders):'يحتاج مراجعة'),metric('من نظام هلا طلب الجديد',num(r.v2_completed_orders))].join('');
+      const daily=(r.days||[]).map(d=>[d.day,d.archive_integrity_ok===true?num(d.completed_orders):'يحتاج مراجعة']);
+      const monthly=(r.months||[]).map(d=>[String(d.month).slice(0,7),num(d.completed_orders)]);
+      const geo=(r.v2_by_geography||[]).map(g=>[g.area_name||'غير محدد',g.store_name||'غير محدد',g.base_zone_name||'غير محدد',g.store_zone_name||'غير محدد',num(g.completed_orders)]);
+      $('dv2Report').innerHTML=`<h3>${esc(driver.driver_name||'سائق بدون اسم')}</h3><p>من ${esc(r.start_day)} إلى ما قبل ${esc(r.end_day_exclusive)} • توقيت العراق</p>${countOk?'':'<p class="dv2-error">لم ينجح فحص سلامة إجمالي الأرشيف؛ لا نعتمد العدد الكلي.</p>'}<div class="dv2-metrics">${metrics}</div><p class="dv2-note">التفاصيل الجغرافية القديمة غير متاحة بالكامل.</p><h4>${period==='year'?'الأشهر 1–12':'التفصيل اليومي'}</h4>${table([period==='year'?'الشهر':'اليوم','الموصلة'],period==='year'?monthly:daily)}<h4>وجهات التوصيل والمتاجر (V2)</h4>${table(['الوجهة','المتجر','منطقة السائق','منطقة المتجر','الموصلة'],geo)}`;
     }catch(e){if(live()&&ticket===generation){$('dv2Report').innerHTML=`<p class="dv2-error">تعذر قراءة التقرير: ${esc(e.message)}</p><button type="button" id="dv2ReportRetry" class="secondary-btn">إعادة المحاولة</button>`;$('dv2ReportRetry').onclick=loadReport;}}
   }
   function syncDate(anchor){state.anchor=anchor;$('dv2Date').value=anchor;$('dv2Month').value=anchor.slice(5,7);$('dv2Year').value=anchor.slice(0,4);loadReport();}
