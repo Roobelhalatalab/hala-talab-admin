@@ -1857,7 +1857,7 @@ async function renderStoresPage() {
 }
 
 
-// R39: independent quick access to the existing manual store switch.
+// R40: independent quick access using an admin-only RPC.
 // Never changes approval, lifecycle, hours, shifts, zones or always_open.
 let quickStoreFilters={zone:'بخديدا',search:''};
 const quickStorePending=new Set();
@@ -1932,24 +1932,27 @@ async function renderQuickStoreStatus(message='',messageType='success') {
     quickStorePending.add(id);draw();showMessage('');
     let text='',type='success';
     try {
-      // Same stores.is_open update as the existing admin store detail page.
-      // Verify current session and current review/control before mutation.
-      const {data:sessionData}=await supabase.auth.getSession();
-      if(await checkAdminAccess(sessionData?.session?.user,sessionData?.session?.access_token)!=='allowed')throw new Error('تعذر التحقق من صلاحية الإدارة.');
+      // Admin-only RPC checks permissions, lifecycle and expected status on the server.
+      const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+      if(sessionError||await checkAdminAccess(sessionData?.session?.user,sessionData?.session?.access_token)!=='allowed')throw new Error('تعذر التحقق من صلاحية الإدارة.');
       if(!isCurrent())return;
-      const [review,control]=await Promise.all([
-        supabase.from('admin_store_reviews').select('review_status').eq('store_id',id).maybeSingle(),
-        supabase.from('admin_store_controls').select('lifecycle_status').eq('store_id',id).maybeSingle()
-      ]);
-      if(review.error||control.error||review.data?.review_status!=='approved'||(control.data?.lifecycle_status??'active')!=='active')throw new Error('المتجر غير متاح إدارياً أو تعذر التحقق من حالته.');
-      if(!isCurrent())return;
-      let update=supabase.from('stores').update({is_open:next}).eq('id',id).eq('is_active',true).eq('is_open',!next);
-      if(row.always_open===false)update=update.eq('always_open',false);
-      else if(row.always_open===null)update=update.is('always_open',null);
-      else throw new Error('تعذر التحقق من إعداد 24 ساعة.');
-      const {data,error}=await update.select('id,is_open').maybeSingle();
-      if(error)throw error;
-      if(!data||data.is_open!==next)throw new Error('لم تؤكد قاعدة البيانات تغيير الحالة؛ ربما تغيّرت من جهاز آخر.');
+      const {data,error}=await supabase.rpc('hala_admin_set_store_open_r40',{
+        p_store_id:id,p_is_open:next,p_expected_is_open:row.is_open
+      });
+      if(error){
+        const messages={
+          ADMIN_REQUIRED:'لا تملك صلاحية الإدارة.',
+          STORE_NOT_FOUND:'المتجر غير موجود.',
+          STORE_NOT_OPERATIONAL:'المتجر غير متاح إدارياً.',
+          STORE_ALWAYS_OPEN:'المتجر مضبوط على 24 ساعة.',
+          STORE_STATUS_CHANGED:'تغيرت الحالة من جهاز آخر؛ حدّث القائمة وحاول مجدداً.',
+          STORE_STATUS_NOT_CONFIRMED:'لم تؤكد قاعدة البيانات تغيير الحالة.',
+          INVALID_STORE_STATUS_REQUEST:'طلب تغيير الحالة غير صالح.'
+        };
+        if(['PGRST202','42883'].includes(error.code))throw new Error('دالة الحفظ الجديدة غير متوفرة؛ تحقق من تنفيذ SQL الخاص بالإدارة R40.');
+        throw new Error(messages[error.message]||error.message||'تعذر حفظ الحالة.');
+      }
+      if(!data||String(data.id)!==id||data.is_open!==next)throw new Error('لم تؤكد قاعدة البيانات تغيير الحالة.');
       await systemAudit(next?'فتح المتجر إداريًا':'إغلاق المتجر إداريًا','store',id,{field:'is_open',value:next,source:'quick_store_status'});
       text=`تم ${next?'فتح':'إغلاق'} ${storeName(row)} يدوياً.`;
     }catch(e){text='تعذر تأكيد التغيير: '+(e?.message||String(e));type='error';}
