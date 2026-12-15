@@ -73,6 +73,7 @@ const icons = {
 
 const adminNavPaths = {
  orders:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+ storeStatus:'<rect x="3" y="7" width="18" height="10" rx="5"/><circle cx="15.5" cy="12" r="2.5"/>',
  stores:'<path d="M3 10l2-6h14l2 6M3 10v2a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0v-2M5 15v5h14v-5M10 20v-5h4v5"/>',
  zones:'<path d="M12 21s7-5 7-12a7 7 0 1 0-14 0c0 7 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/>',
  drivers:'<path d="M3 6h12v11H3zM15 10h4l2 4v3h-6"/><circle cx="7" cy="18" r="2" fill="white"/><circle cx="18" cy="18" r="2" fill="white"/>',
@@ -108,6 +109,7 @@ function adminNavIcon(name){return `<svg aria-hidden="true" viewBox="0 0 24 24" 
 const navItems = [
   ['orders', 'إدارة الطلبات والمتابعة'],
   ['stores', 'المتاجر / المطاعم'],
+  ['storeStatus', 'فتح وإغلاق المتاجر'],
   ['zones', 'رسم حدود الزونات'],
   ['drivers', 'السائقون'],
   ['users', 'المستخدمون'],
@@ -1854,6 +1856,110 @@ async function renderStoresPage() {
   consumePendingAdminTarget('stores');
 }
 
+
+// R39: independent quick access to the existing manual store switch.
+// Never changes approval, lifecycle, hours, shifts, zones or always_open.
+let quickStoreFilters={zone:'بخديدا',search:''};
+const quickStorePending=new Set();
+async function renderQuickStoreStatus(message='',messageType='success') {
+  const isCurrent=beginAdminPageRead('storeStatus');
+  const content=document.getElementById('content');
+  content.innerHTML='<section class="loading-panel"><div class="spinner"></div><h2>جارٍ تحميل حالات المتاجر...</h2></section>';
+  const [storesR,reviewsR,controlsR,zonesR]=await Promise.all([
+    fetchStoresAdmin(),fetchLookupTable('admin_store_reviews','store_id,review_status'),
+    fetchLookupTable('admin_store_controls','store_id,lifecycle_status'),fetchLookupTable('hala_zones','id,name')
+  ]);
+  if(!isCurrent())return;
+  const failed=[storesR,reviewsR,controlsR,zonesR].find(r=>!r.ok);
+  if(failed){
+    content.innerHTML=`<section class="panel"><h2>تعذر تحميل حالات المتاجر</h2><p>${escapeHtml(failed.error||'تعذر القراءة')}</p><button id="quickStoreRetry" class="secondary-btn">إعادة المحاولة</button></section>`;
+    document.getElementById('quickStoreRetry').onclick=()=>renderQuickStoreStatus();return;
+  }
+  const reviews=new Map(reviewsR.rows.map(r=>[String(r.store_id),r.review_status]));
+  const controls=new Map(controlsR.rows.map(r=>[String(r.store_id),r.lifecycle_status]));
+  const zones=[...zonesR.rows].sort((a,b)=>{const rank=z=>({'بخديدا':0,'برطلة':1})[reportCanonicalZoneName(z.name)]??2;return rank(a)-rank(b)||String(a.name).localeCompare(String(b.name),'ar');});
+  const zoneNames=new Map(zones.map(z=>[String(z.id),reportCanonicalZoneName(z.name)]));
+  // Preserve the existing independent display order of restaurants and other stores.
+  const ordered=sortStoresByDisplayOrder(storesR.rows);
+  const rows=[...ordered.filter(r=>storeSection(r)==='restaurants'),...ordered.filter(r=>storeSection(r)!=='restaurants')];
+  const regionFor=row=>zoneNames.get(String(row.zone_id))||'غير محددة';
+  // Do not hide stores with a different or missing origin zone.
+  const regionTabs=[...new Set(['بخديدا','برطلة',...rows.map(regionFor)])];
+  function blocked(row){
+    if(reviews.get(String(row.id))!=='approved'||row.is_active!==true||(controls.get(String(row.id))??'active')!=='active')return 'غير متاح إدارياً';
+    if(row.always_open===true)return 'مضبوط على 24 ساعة';
+    if(typeof row.is_open!=='boolean')return 'الحالة غير معروفة';
+    return '';
+  }
+  if(!regionTabs.includes(quickStoreFilters.zone))quickStoreFilters.zone=regionTabs[0];
+  content.innerHTML=`<section class="panel quick-status-panel" dir="rtl">
+    <header class="quick-status-head"><h2>فتح وإغلاق المتاجر</h2><button type="button" id="quickStoreRefresh" class="quick-status-refresh" aria-label="تحديث حالات المتاجر" title="تحديث">↻</button></header>
+    <nav id="quickStoreRegions" class="quick-status-regions" aria-label="منطقة المتجر">${regionTabs.map(name=>`<button type="button" class="quick-status-region" data-quick-region="${escapeHtml(name)}" aria-pressed="false">${escapeHtml(name)}</button>`).join('')}</nav>
+    <label class="quick-status-search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4" stroke-linecap="round"/></svg><input id="quickStoreSearch" type="search" aria-label="البحث باسم المطعم أو المتجر" placeholder="البحث عن مطعم أو متجر..." value="${escapeHtml(quickStoreFilters.search)}" /></label>
+    <div id="quickStoreCount" class="quick-status-count" aria-live="polite"></div>
+    <div id="quickStoreMessage" role="status" aria-live="polite"></div>
+    <div id="quickStoreBody" class="quick-status-list"></div>
+    <p class="quick-status-note">المفتاح يوضح الفتح والإغلاق اليدوي فقط؛ يبقى جدول الدوام نافذاً. المتاجر المضبوطة على 24 ساعة لا تتغير من هنا.</p>
+  </section>`;
+  const msg=document.getElementById('quickStoreMessage');
+  function showMessage(text,type='success'){msg.className=text?'alert '+type:'';msg.textContent=text;}
+  showMessage(message,messageType);
+  const search=document.getElementById('quickStoreSearch');
+  function draw(){
+    if(!isCurrent())return;
+    const q=quickStoreFilters.search.trim().toLowerCase();
+    const visible=rows.filter(r=>regionFor(r)===quickStoreFilters.zone&&(!q||storeName(r).toLowerCase().includes(q)));
+    document.querySelectorAll('#quickStoreRegions [data-quick-region]').forEach(btn=>{
+      const active=btn.dataset.quickRegion===quickStoreFilters.zone;
+      btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',String(active));
+    });
+    const eligible=visible.filter(r=>!blocked(r));
+    document.getElementById('quickStoreCount').textContent=`${fmtNumber(visible.length)} متجر • مفتوح يدوياً ${fmtNumber(eligible.filter(r=>r.is_open).length)} • مغلق يدوياً ${fmtNumber(eligible.filter(r=>!r.is_open).length)}`;
+    const body=document.getElementById('quickStoreBody');
+    body.innerHTML=visible.map(r=>{
+      const why=blocked(r),open=r.is_open===true,id=String(r.id),pending=quickStorePending.has(id),name=storeName(r);
+      const state=why?'neutral':open?'open':'closed';
+      const label=why||(pending?'جارٍ الحفظ…':open?'مفتوح يدوياً':'مغلق يدوياً');
+      return `<div class="quick-status-row"><div class="quick-status-info"><strong>${escapeHtml(name)}</strong><span class="quick-status-state ${state}"><i aria-hidden="true"></i>${escapeHtml(label)}</span></div>${why?'<span class="quick-status-unavailable" aria-label="التغيير غير متاح">—</span>':`<button type="button" class="quick-status-switch ${state}" role="switch" aria-checked="${open}" aria-label="${escapeHtml('الفتح اليدوي: '+name)}" title="${escapeHtml((open?'إغلاق ':'فتح ')+name)}" data-quick-store="${escapeHtml(id)}" ${pending?'disabled aria-busy="true"':''}><span aria-hidden="true"></span></button>`}</div>`;
+    }).join('')||'<p class="quick-status-empty">لا توجد متاجر مطابقة.</p>';
+    body.querySelectorAll('[data-quick-store]').forEach(btn=>btn.onclick=()=>changeStatus(btn.dataset.quickStore));
+  }
+  async function changeStatus(id){
+    const row=rows.find(r=>String(r.id)===id);
+    if(!isCurrent()||!row||blocked(row)||quickStorePending.has(id))return;
+    const next=!row.is_open;
+    if(!confirm(`${next?'فتح':'إغلاق'} ${storeName(row)}؟`))return;
+    quickStorePending.add(id);draw();showMessage('');
+    let text='',type='success';
+    try {
+      // Same stores.is_open update as the existing admin store detail page.
+      // Verify current session and current review/control before mutation.
+      const {data:sessionData}=await supabase.auth.getSession();
+      if(await checkAdminAccess(sessionData?.session?.user,sessionData?.session?.access_token)!=='allowed')throw new Error('تعذر التحقق من صلاحية الإدارة.');
+      if(!isCurrent())return;
+      const [review,control]=await Promise.all([
+        supabase.from('admin_store_reviews').select('review_status').eq('store_id',id).maybeSingle(),
+        supabase.from('admin_store_controls').select('lifecycle_status').eq('store_id',id).maybeSingle()
+      ]);
+      if(review.error||control.error||review.data?.review_status!=='approved'||(control.data?.lifecycle_status??'active')!=='active')throw new Error('المتجر غير متاح إدارياً أو تعذر التحقق من حالته.');
+      if(!isCurrent())return;
+      let update=supabase.from('stores').update({is_open:next}).eq('id',id).eq('is_active',true).eq('is_open',!next);
+      if(row.always_open===false)update=update.eq('always_open',false);
+      else if(row.always_open===null)update=update.is('always_open',null);
+      else throw new Error('تعذر التحقق من إعداد 24 ساعة.');
+      const {data,error}=await update.select('id,is_open').maybeSingle();
+      if(error)throw error;
+      if(!data||data.is_open!==next)throw new Error('لم تؤكد قاعدة البيانات تغيير الحالة؛ ربما تغيّرت من جهاز آخر.');
+      await systemAudit(next?'فتح المتجر إداريًا':'إغلاق المتجر إداريًا','store',id,{field:'is_open',value:next,source:'quick_store_status'});
+      text=`تم ${next?'فتح':'إغلاق'} ${storeName(row)} يدوياً.`;
+    }catch(e){text='تعذر تأكيد التغيير: '+(e?.message||String(e));type='error';}
+    finally{quickStorePending.delete(id);if(isCurrent())void renderQuickStoreStatus(text,type);}
+  }
+  document.getElementById('quickStoreRefresh').onclick=()=>renderQuickStoreStatus();
+  search.oninput=()=>{quickStoreFilters.search=search.value;draw();};
+  document.querySelectorAll('#quickStoreRegions [data-quick-region]').forEach(btn=>btn.onclick=()=>{quickStoreFilters.zone=btn.dataset.quickRegion;draw();});
+  draw();
+}
 
 // إدارة هلا طلب — Drivers / documents / administrative review
 const DRIVER_REVIEW_OPTIONS=[['pending','قيد المراجعة'],['approved','مقبول'],['rejected','مرفوض'],['suspended','معلّق']];
@@ -4373,7 +4479,7 @@ function renderRealtimeMonitorPage(){
 function wireDashboard() {
   const sidebar=document.getElementById('sidebar'), overlay=document.getElementById('sidebarOverlay'); const close=()=>{sidebar.classList.remove('open');overlay.classList.remove('show');};
   document.getElementById('menuBtn')?.addEventListener('click',()=>{sidebar.classList.toggle('open');overlay.classList.toggle('show');}); overlay.addEventListener('click',close);
-  document.querySelectorAll('.nav-item[data-page]').forEach(btn=>btn.addEventListener('click',()=>{++adminPageReadGeneration;stopRealtimeMonitorAutoRefresh();stopOrdersAutoRefresh();document.querySelectorAll('.nav-item[data-page]').forEach(x=>x.classList.remove('active'));btn.classList.add('active');if(btn.dataset.page==='system')systemPageState.tab=btn.dataset.systemTarget||'home';const label=btn.textContent.trim();document.getElementById('pageTitle').textContent=label;btn.dataset.page==='orders'?renderOrdersPage():btn.dataset.page==='stores'?renderStoresPage():btn.dataset.page==='zones'?renderZoneBoundaryEditor():btn.dataset.page==='drivers'?renderDriversPage():btn.dataset.page==='users'?renderUsersPage():btn.dataset.page==='reports'?renderReportsPage():btn.dataset.page==='monitor'?renderRealtimeMonitorPage():btn.dataset.page==='system'?renderSystemPage():btn.dataset.page==='settings'?renderSecurityPage():renderPlaceholder(btn.dataset.page,label);close();}));
+  document.querySelectorAll('.nav-item[data-page]').forEach(btn=>btn.addEventListener('click',()=>{++adminPageReadGeneration;stopRealtimeMonitorAutoRefresh();stopOrdersAutoRefresh();document.querySelectorAll('.nav-item[data-page]').forEach(x=>x.classList.remove('active'));btn.classList.add('active');if(btn.dataset.page==='system')systemPageState.tab=btn.dataset.systemTarget||'home';const label=btn.textContent.trim();document.getElementById('pageTitle').textContent=label;btn.dataset.page==='orders'?renderOrdersPage():btn.dataset.page==='stores'?renderStoresPage():btn.dataset.page==='storeStatus'?renderQuickStoreStatus():btn.dataset.page==='zones'?renderZoneBoundaryEditor():btn.dataset.page==='drivers'?renderDriversPage():btn.dataset.page==='users'?renderUsersPage():btn.dataset.page==='reports'?renderReportsPage():btn.dataset.page==='monitor'?renderRealtimeMonitorPage():btn.dataset.page==='system'?renderSystemPage():btn.dataset.page==='settings'?renderSecurityPage():renderPlaceholder(btn.dataset.page,label);close();}));
   document.getElementById('logoutBtn').addEventListener('click',async()=>{
     document.getElementById('phoneVerificationCodeModal')?.remove();
     stopOrdersAutoRefresh();
